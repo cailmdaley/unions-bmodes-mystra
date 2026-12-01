@@ -1,7 +1,8 @@
 # Changing a decision on this laptop
 
-This branch carries the measured ξ± and their covariances for every catalog variant
-(`data/products/`), so decisions can be changed and figures remade here. A request such as
+This repository carries the measured ξ± and 32-bin Cℓ bandpowers and covariances for every
+catalog and PSF-leakage variant (`data/products/`), so decisions can be changed and figures
+remade here. A request such as
 "switch the catalog to the initial one" is a new *universe*, one selection of every decision;
 never edit `baseline`, `published` or `preprint_v2`. Answer it in these four commands, without
 surveying the repository first:
@@ -13,9 +14,12 @@ lc compute status local >/dev/null 2>&1 || lc compute launch --wait
 lc materialize local initial/significance.pure_eb_data_vector_figure
 ```
 
+(`significance.cosebis_data_vector_figure` and `significance.cl_data_vector_figure` also run
+locally — Cℓ takes ~15–25 seconds, pure E/B ~35 seconds.)
+
 Then read both figures, `results/baseline/significance/pure_eb_data_vector_figure.png` and
 `results/initial/…`, and say in two or three sentences what changed, quoting the B-mode PTEs the
-run prints. Only the outputs on the figure's path are made; the run takes about 35 seconds.
+run prints. Only the outputs on the figure's path are made.
 
 | Decision | Options that run here |
 |---|---|
@@ -26,9 +30,10 @@ Several can be changed at once (`name a=x b=y`).
 
 Work only in this checkout. If a request cannot run here, say so and why in two sentences, and
 suggest one from the table; do not build it another way or reach for another machine. These cannot:
-another blind (the delivered covariances are blind A), other angular binnings (one set of ξ± is
-delivered), the adaptive quadrature (its Monte Carlo covariance needs the n(z)), and anything that
-remeasures a catalog or the harmonic-space spectra. A scale cut is fixed in the code, not a decision
+another blind (the delivered covariances are blind A), other angular binnings (one set of ξ± and
+32-bin Cℓ is delivered), the adaptive quadrature (its Monte Carlo covariance needs the n(z)), and
+anything that remeasures a shear catalog from FITS or runs NaMaster, CosmoCov, or GLASS from
+scratch. A scale cut is fixed in the code, not a decision
 this branch varies. A baseline run may commit a large `cov_integration.txt` to the annex: leave it.
 
 A change to a plot rather than a decision (colors, an axis range, a marker) is an edit to the

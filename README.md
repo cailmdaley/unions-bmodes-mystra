@@ -1,9 +1,20 @@
-# Change a decision on your laptop
+# UNIONS-3500 Paper II: B-mode validation, as a Lightcone analysis
 
-This branch is the Paper II analysis with the end-of-chain measurements it needs, so a
-decision can be changed and a figure remade without the shear catalogs, a container or a
-cluster. It holds the ξ± of every catalog variant and their CosmoCov covariances in
-`data/products/` (65 MB, plain git).
+Daley et al. 2026, *UNIONS-3500 Weak Lensing: II. B-mode validation for cosmic
+shear* (A&A, accepted; arXiv [2604.03227](https://arxiv.org/abs/2604.03227)),
+specified in [ASTRA](https://astra-spec.org/) and executed with
+[Lightcone](https://docs.lightconeresearch.org/).
+
+**Explore online:** [cailmdaley.github.io/unions-bmodes-mystra](https://cailmdaley.github.io/unions-bmodes-mystra/) —
+[Lightcone Studio](https://cailmdaley.github.io/unions-bmodes-mystra/studio/) (decisions, figures, lineage, provenance, bibliography) and
+[Interactive Report](https://cailmdaley.github.io/unions-bmodes-mystra/report/) (the accepted paper with live-bound values, figures, and the ASTRA Inventory).
+
+## Change a decision on your laptop
+
+This repository ships the Paper II analysis together with the end-of-chain measurements it
+needs — the $\xi_\pm$ and 32-bin $C_\ell$ bandpowers and covariances for every catalog and
+PSF-leakage variant in `data/products/` (plain git) — so a decision can be changed and a
+figure remade locally without the shear catalogs, a container, or a cluster.
 
 You need [uv](https://docs.astral.sh/uv/) 0.12 or newer, git, and a C compiler (`xcode-select --install`
 on a Mac). Then, in an empty directory:
@@ -11,7 +22,7 @@ on a Mac). Then, in an empty directory:
 ```bash
 uv tool install --force --with git-annex --with-executables-from git-annex \
   "lightcone-cli @ git+https://github.com/LightconeResearch/lightcone-cli@b8aee5b9d171e24de1373e06dba1f61eb838d9d4"
-git clone --single-branch -b laptop https://github.com/cailmdaley/unions-bmodes-mystra paper-ii
+git clone https://github.com/cailmdaley/unions-bmodes-mystra paper-ii
 cd paper-ii
 lc init                    # builds the Python environment, about a minute the first time
 lc compute launch --wait   # a local cluster named `local`
@@ -40,25 +51,19 @@ beside the paper's own at `results/baseline/significance/pure_eb_data_vector_fig
 initial catalog fails the null test the paper's size-cut catalog passes: over the adopted
 scales the printed PTE of ξ₋ᴮ is 0.001 against 0.019.
 
-**Browse it.** With Node 20.19 or newer, and read access to the private `LightconeResearch/ui-prototype`,
-`npx --allow-git=root github:LightconeResearch/ui-prototype` in `paper-ii` opens Lightcone Studio. Pick the
-universe in the header; reload the page after a run.
+**Browse locally.** Install [Lightcone Lab](https://docs.lightconeresearch.org/lightcone-lab/getting-started)
+(`uv tool install jupyterlab --with "jupyterlab-lightcone[full]"` and run `jupyter-lab` in `paper-ii`)
+to inspect the project home, ASTRA inventory, pipeline freshness, and provenance beside your agent.
 
-**What runs here.** Anything downstream of ξ±: the pure E/B and COSEBI statistics and the figures and
-PTEs built on them. What reads a catalog or runs NaMaster, CosmoCov or GLASS (the harmonic-space
-spectra and their covariances, the mocks) keeps its recorded result. Two differences from the
-cluster project: figure labels use matplotlib's own math text instead of LaTeX, and each recipe's
-resources are sized to a laptop.
+**What runs locally.** Anything downstream of $\xi_\pm$ (pure E/B and COSEBI statistics, PTEs, and figures)
+and the 32-bin harmonic-space $C_\ell$ reporting figures (`significance.cl_data_vector_figure`).
+What reads the shear catalogs directly or runs NaMaster, CosmoCov, or GLASS from scratch keeps its
+recorded result. Two differences from the cluster project: figure labels use matplotlib's own math text
+instead of LaTeX, and each recipe's resources are sized to a laptop.
 
 ---
 
-# UNIONS-3500 Paper II: B-mode validation, as a Lightcone analysis
-
-Daley et al. 2026, *UNIONS-3500 Weak Lensing: II. B-mode validation for cosmic
-shear* (A&A, accepted; arXiv [2604.03227](https://arxiv.org/abs/2604.03227)),
-specified in ASTRA and executed with `lc`.
-
-**Read it:** https://myst-viewer.vercel.app/cailmdaley/unions-bmodes-mystra.
+**Reading the report:** [cailmdaley.github.io/unions-bmodes-mystra/report/](https://cailmdaley.github.io/unions-bmodes-mystra/report/).
 The body follows the accepted paper, with quantitative macros and generated
 figures linked to analysis outputs. Start at **Results** for the PTE table,
 **Catalog comparison** for the three representations, or **Conclusions** for the
