@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIONS-3500 Paper II — B-mode validation for cosmic shear</title>
+<title>UNIONS-3500 Weak Lensing: II. B-mode validation for cosmic shear</title>
 <meta name="description" content="UNIONS-3500 Weak Lensing: II. B-mode validation for cosmic shear (Daley et al. 2026) — Lightcone Studio and interactive MyST report.">
 <meta name="theme-color" content="#F2EDE3">
 <link rel="icon" type="image/svg+xml" href="./paint/favicon.svg">
@@ -110,33 +110,38 @@ header.paper-head {
   margin-bottom: 2.1rem;
 }
 
-.series {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.12em;
-  font-size: 1rem;
-  color: var(--text-muted);
-  margin-bottom: 0.35rem;
-}
-
 h1 {
-  font-size: 2.35rem;
+  font-size: 2.2rem;
   font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: 0.015em;
+  line-height: 1.18;
+  letter-spacing: 0.012em;
   color: var(--text-primary);
   margin-bottom: 0.65rem;
+  text-wrap: balance;
 }
 
 .citation {
   color: var(--text-secondary);
   font-size: 1.05rem;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.75rem;
 }
 
 .abstract-line {
   color: var(--text-muted);
-  font-size: 0.98rem;
-  max-width: 68ch;
+  font-size: 1rem;
+  max-width: 66ch;
+}
+
+.abstract-line a {
+  color: var(--creek-wet);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(52, 84, 79, 0.28);
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.abstract-line a:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
 }
 
 /* Glazed watercolour surfaces — matches cailmdaley.github.io */
@@ -297,23 +302,22 @@ footer a:hover {
   </nav>
 
   <header class="paper-head">
-    <p class="series">UNIONS-3500 Weak Lensing · ASTRA Analysis Record</p>
-    <h1>II. B-mode validation for cosmic shear</h1>
+    <h1>UNIONS-3500 Weak Lensing: II. B-mode validation for cosmic shear</h1>
     <p class="citation">Daley et al. (2026), <em>Astronomy &amp; Astrophysics</em> (accepted)</p>
-    <p class="abstract-line">Pure-mode &xi;<sub>&plusmn;</sub><sup>B</sup>, COSEBIs B<sub>n</sub>, and harmonic C<sub>&ell;</sub><sup>BB</sup> null tests across four ShapePipe v1.4 catalogs and 350-realization GLASS mock suites, specified in ASTRA and executed with Lightcone.</p>
+    <p class="abstract-line">This paper is one of the first observational cosmology analyses to be conceived and executed end-to-end with agents, and the first to be published in <a href="https://www.lightconeresearch.org/">Lightcone&nbsp;Research</a>&rsquo;s reproducible <a href="https://astra-spec.org/">ASTRA</a> format.</p>
   </header>
 
   <div class="cards">
     <a class="card" href="./studio/">
       <span class="card-kicker">Analysis explorer</span>
       <h2>Lightcone Studio</h2>
-      <p>Methodological decisions beside the 13 figures and headline PTE table, lineage graph, provenance, data products, and inline bibliography across all three universes.</p>
+      <p>Methodological decisions beside the 13 figures, headline PTE table, lineage graph, provenance, and bibliography.</p>
       <span class="cta">Open Studio &rarr;</span>
     </a>
     <a class="card ochre" href="./report/">
-      <span class="card-kicker">Narrative article</span>
+      <span class="card-kicker">Paper</span>
       <h2>Interactive Report</h2>
-      <p>The full accepted paper in MyST with live-bound numbers, figures, per-figure provenance controls, and the complete ASTRA inventory.</p>
+      <p>The paper with live-bound numbers, figures, provenance controls, and the ASTRA inventory.</p>
       <span class="cta">Read Report &rarr;</span>
     </a>
   </div>
@@ -322,7 +326,7 @@ footer a:hover {
     <h2 id="universes-heading">Universes</h2>
     <dl class="universe-list">
       <dt>baseline</dt>
-      <dd>Accepted selection evaluated on the data-matched GLASS mock suite (matching the fiducial footprint, weight-effective galaxy count, and &sigma;<sub>e</sub>) held against the data covariances.</dd>
+      <dd>Minor tweaks relative to the published version to make the paper fully reproducible.</dd>
       <dt>published</dt>
       <dd>Accepted A&amp;A paper: fixed-quadrature pure-mode operator, exact linear covariance, and mock-calibrated 0.01 minimum-PTE threshold on the published v1.4.6.3_v2 GLASS suite.</dd>
       <dt>preprint_v2</dt>
