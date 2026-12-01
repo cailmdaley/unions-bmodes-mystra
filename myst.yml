@@ -180,8 +180,8 @@ site:
   template: https://github.com/cailmdaley/paper-ii-article-theme/archive/bef8b388a95197d47c1d3ef357e99dd22d6dcebf.zip
   title: "UNIONS-3500 Weak Lensing II — B-mode validation"
   options:
-    # Lightcone Research brand marks (mirrored from EiffL/myst_proto); the dark
-    # variant swaps the wordmark so it reads on charcoal.
+    # Lightcone Research brand marks; the dark variant swaps the wordmark
+    # so it reads on charcoal.
     logo: images/logo-primary.svg
     logo_dark: images/logo-primary-dark.svg
     logo_alt: Lightcone Research

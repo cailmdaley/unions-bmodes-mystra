@@ -10,7 +10,7 @@ At Stage-III sensitivities, cosmic shear $B$ modes unambiguously indicate system
 
 
 (reading-the-analysis)=
-:::{note} Reading this reproduction
+:::{note} Reading this report
 This report pairs the accepted paper with its analysis records.
 Start with the [results and PTE table](#sec:results), the [comparison across catalog versions](#sec:catalog_comparison), or the [conclusions](#sec:conclusions).
 Open the [ASTRA Inventory](#astra-inventory) to inspect inputs, decisions, outputs, and findings; a figure's **Provenance** control traces the choices behind it.
@@ -58,7 +58,7 @@ $n_{\mathrm{eff}}$ follows {cite:t}`heymans.etal12` and $\sigma_e$ is the per-co
 (fig:footprint_zoom)=
 :::{note} Footprint illustration
 The footprint illustration is Figure 1 of the [paper](https://arxiv.org/abs/2604.03227).
-It isn't included among this reproduction's generated outputs.
+It isn't included among the analysis outputs.
 :::
 
 
