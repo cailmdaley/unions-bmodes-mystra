@@ -43,16 +43,6 @@ To validate our estimators and covariances, we use {astra:value col=display wher
 
 $n_{\mathrm{eff}}$ follows {cite:t}`heymans.etal12` and $\sigma_e$ is the per-component ellipticity dispersion, both from metacalibration-weighted samples. All versions share the same footprint except the masked catalog.
 
-
-
-(fig:footprint_zoom)=
-:::{note} Footprint illustration
-The footprint illustration is Figure 1 of the [paper](https://arxiv.org/abs/2604.03227).
-It isn't included among the analysis outputs.
-:::
-
-
-
 (sec:methods)=
 # Methods
 
@@ -184,10 +174,6 @@ Two independent checks support these covariances. Paper IV validates the harmon
 No systematics are injected into the `GLASS` realizations ([](#sec:data)), so they allow us to test directly whether our estimators generate spurious $B$ modes from a noise-dominated signal. In the data-matched `baseline` universe, these comparisons hold the mock scatter directly against the data's own analytic covariances ([](#sec:covariance)); in the `published` and `preprint_v2` universes, the analytic covariances are recomputed at the realizations' galaxy density. Across the ensemble, the pure-mode decomposition, COSEBIs, and harmonic-space power spectra all recover $B$ modes consistent with zero (top row of [](#fig:mock_validation)); the mean COSEBI $B_n$ deviates from zero by at most {astra:value col=display where="macro=mockMeanBiasCosebis"}`outputs.paper_claims` $\sigma$ in any mode.
 
 We also use the simulations to test the covariances, comparing the analytic $\sigma$ of each statistic with the scatter across realizations (bottom row of [](#fig:mock_validation)). At the fiducial cuts, the median ratio of analytic to mock $\sigma$ over bins is {astra:value col=display where="macro=mockSigmaRatioPureMin"}`outputs.paper_claims`–{astra:value col=display where="macro=mockSigmaRatioCosebis"}`outputs.paper_claims` in configuration space and {astra:value col=display where="macro=mockSigmaRatioCl"}`outputs.paper_claims` in harmonic space. The agreement degrades on the large scales outside the fiducial cuts. There the analytic $\sigma$ is about {astra:value col=display where="macro=mockPureLargeThetaTighter"}`outputs.paper_claims` too small for the first COSEBI mode and for $\xi_\pm^{\mathrm{B}}$ above $100'$, while for $C_\ell^{BB}$ below $\ell \approx 100$ it is too large because $E$-to-$B$ leakage is treated only approximately {cite:p}`nicola.etal21`. PSF leakage already excludes these scales (Paper I), so the miscalibration does not affect our choice of scale cuts.
-
-:::{note} Data-matched `baseline` versus `published` mocks
-This report renders the data-matched `baseline` universe, where the 350 GLASS realizations match the fiducial catalog's footprint, weight-effective galaxy count, and $\sigma_e$ ({astra:value col=display where="macro=mockDensityExcess"}`outputs.paper_claims` density excess) and are validated directly against the data covariances rather than mock-matched rebuilds. Relative to the accepted paper's `published` universe (17% denser `v1.4.6.3_v2` suite against mock-matched covariances), the $C_\ell^{BB}$ mock-to-data variance ratio over $300 \le \ell \le 1600$ moves from $0.728$ (machinery) / $0.706$ (empirical) to $1.000$ / $0.967$; the in-cut configuration-space $\langle\chi^2\rangle/\nu$ tightens slightly from $1.10$–$1.23$ to {astra:value col=display where="macro=mockChiTwoNuConfigMin"}`outputs.paper_claims`–{astra:value col=display where="macro=mockChiTwoNuConfigMax"}`outputs.paper_claims`; the calibrated 5% minimum-PTE floor rises from $0.004$ ($0.0039$) to {astra:value col=display where="macro=mockMinPteFloor"}`outputs.paper_claims` ($0.0065$); the clean-sample failure rate at the adopted threshold $p_{\mathrm{thr}} = ${astra:value col=display where="macro=mockMinPteThreshold"}`outputs.paper_claims` drops from $9\%$ to {astra:value col=display where="macro=mockAlphaFiducial"}`outputs.paper_claims`; and the global $p$-value of the fiducial catalog's minimum PTE ({astra:value col=display where="macro=fiducialMinPte"}`outputs.paper_claims`) moves from $14\%$ ($50/350$) to {astra:value col=display where="macro=mockPGlobal"}`outputs.paper_claims` ($45/350$). The non-Gaussian share of the fiducial $\xi_\pm$ diagonal variance remains {astra:value col=display where="macro=ngFractionDiagonalFiducial"}`outputs.paper_claims`, and no null-test verdict or scale-cut choice changes.
-:::
 
 (sec:scale_cuts)=
 ## $B$-mode significance
