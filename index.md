@@ -8,16 +8,6 @@ At Stage-III sensitivities, cosmic shear $B$ modes unambiguously indicate system
 
 +++
 
-
-(reading-the-analysis)=
-:::{note} Reading this report
-This report pairs the accepted paper with its analysis records.
-Start with the [results and PTE table](#sec:results), the [comparison across catalog versions](#sec:catalog_comparison), or the [conclusions](#sec:conclusions).
-Open the [ASTRA Inventory](#astra-inventory) to inspect inputs, decisions, outputs, and findings; a figure's **Provenance** control traces the choices behind it.
-
-The [repository guide](https://github.com/cailmdaley/unions-bmodes-mystra#readme) describes the analysis structure and the `baseline`, `published`, and `preprint_v2` universes.
-:::
-
 # Introduction
 
 Weak gravitational lensing distorts the observed shapes of distant galaxies, encoding information about the intervening matter distribution along the line of sight {cite:p}`blandford.etal91,miraldaescude91,kaiser92`. First detections came in 2000 {cite:p}`bacon.etal00,kaiser.etal00,vanwaerbeke.etal00,wittman.etal00`. The scalar gravitational potential produces a shear field that is curl-free to leading order and can be decomposed into gradient-like $E$ modes and curl-like $B$ modes; under the Born approximation, scalar density perturbations source only $E$-mode power {cite:p}`stebbins96,kamionkowski.etal97`. Higher-order effects (lens-lens coupling, source clustering, and intrinsic alignments) can produce $B$ modes {cite:p}`hilbert.etal09,schneider.etal02b,crittenden.etal02`, but these are orders of magnitude below current sensitivity {cite:p}`cooray.hu02`. They are likely only accessible to future ultra-high-precision measurements, potentially through cross-correlation techniques involving CMB lensing rotation reconstructions and large-scale-structure tracers {cite:p}`robertson.etal25`. For galaxy shear measurements at current sensitivity, detected $B$-mode power indicates residual observational systematic effects rather than cosmological signal, though the absence of $B$ modes does not rule out systematic contamination.
