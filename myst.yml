@@ -167,7 +167,7 @@ project:
   plugins:
     # Pinned, not `releases/latest/...`: that URL is a 302 and sandboxed
     # builders (e.g. the MyST viewer) may not follow it.
-    - https://github.com/LightconeResearch/MySTRA/releases/download/v0.0.8/mystra.mjs
+    - https://github.com/LightconeResearch/MySTRA/releases/download/v0.1.0rc1/mystra.mjs
   numbering:
     headings: true
   toc:
