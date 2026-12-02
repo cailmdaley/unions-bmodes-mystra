@@ -1,0 +1,30 @@
+{
+  "address": "cl_data_vector_figure#baseline",
+  "content_hash": "sha256:93b2c81b00f2065546d36b490cf8c97129139b96c60f9006373316c1d651ac4f",
+  "generated_by": {
+    "commit": "78e23cec759a2028f393b93bb065c8e72c6c43a9",
+    "environment": {
+      "iri": "urn:lightcone:env:sha256:bac919eaaa03ff1809d3a3383f5a2c81ccc56b22fa5c017a78b25970b9f298f4"
+    },
+    "finished": "2026-12-02T10:02:38.835Z",
+    "inputs": [
+      {
+        "content_hash": "sha256:f27662b55fe2bee589a530db9f1a1c8f1c116bbb7f6910de9f58326960bfc334",
+        "entry": "catalog_processing.cl_bandpowers_reporting",
+        "size": 8640
+      },
+      {
+        "content_hash": "sha256:4d33c2bb912fc43993a9b246fafe47720cc79d951afe04ce32e3208a978adabd",
+        "entry": "covariances.cl_cov_reporting",
+        "size": 184320
+      }
+    ],
+    "runner": {
+      "id": "lightcone-cli",
+      "version": "0.6.0rc3.dev4+g2d505df54"
+    },
+    "started": "2026-12-02T10:02:36.886Z"
+  },
+  "size": 46621,
+  "spec_version": "0.1.0"
+}
