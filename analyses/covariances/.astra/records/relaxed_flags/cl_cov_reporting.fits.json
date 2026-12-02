@@ -1,0 +1,25 @@
+{
+  "address": "cl_cov_reporting#relaxed_flags",
+  "content_hash": "sha256:1f63158f0a7684b850d71ebc45f76085871441e8a37d3e591ef1d8b25afdebd5",
+  "generated_by": {
+    "commit": "6ee9e83bfab1be27b6030acbf83ac45e6699a3a3",
+    "environment": {
+      "iri": "urn:lightcone:env:sha256:bac919eaaa03ff1809d3a3383f5a2c81ccc56b22fa5c017a78b25970b9f298f4"
+    },
+    "finished": "2026-12-02T10:03:16.970Z",
+    "inputs": [
+      {
+        "content_hash": "sha256:7bf1aa1bf92243cef271b799a8913768f6d6f5b88a8b811b65e1a3067648198a",
+        "entry": "paper.cl_covariances",
+        "size": 359194
+      }
+    ],
+    "runner": {
+      "id": "lightcone-cli",
+      "version": "0.6.0rc3.dev4+g2d505df54"
+    },
+    "started": "2026-12-02T10:03:16.873Z"
+  },
+  "size": 184320,
+  "spec_version": "0.1.0"
+}
