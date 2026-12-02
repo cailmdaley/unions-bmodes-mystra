@@ -1545,3 +1545,12 @@ universes:
     decisions:
       reference_covariance: mockmatched
       mock_suite: v1_4_6_3_v2
+
+  relaxed_flags:
+    description: |
+      The baseline selection on the relaxed-flags catalog: the size-cut sample
+      with relaxed SExtractor deblending flags, 26% more effective galaxies on
+      the same footprint.
+    derived_from: baseline
+    decisions:
+      fiducial_catalog: relaxed_flags
