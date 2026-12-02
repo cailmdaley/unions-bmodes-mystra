@@ -1,0 +1,25 @@
+{
+  "address": "cl_bandpowers_reporting#relaxed_flags",
+  "content_hash": "sha256:d6e5b0053122c25ae6fe409452477b5ab2a18851fe1fcf9dde4e0199132584e1",
+  "generated_by": {
+    "commit": "6ee9e83bfab1be27b6030acbf83ac45e6699a3a3",
+    "environment": {
+      "iri": "urn:lightcone:env:sha256:bac919eaaa03ff1809d3a3383f5a2c81ccc56b22fa5c017a78b25970b9f298f4"
+    },
+    "finished": "2026-12-02T10:03:16.958Z",
+    "inputs": [
+      {
+        "content_hash": "sha256:62a90f5c5c1e97794286f581b27dead7a5215b5b1b9b5282fe297124f1e30ff7",
+        "entry": "paper.cl_measurements",
+        "size": 8622
+      }
+    ],
+    "runner": {
+      "id": "lightcone-cli",
+      "version": "0.6.0rc3.dev4+g2d505df54"
+    },
+    "started": "2026-12-02T10:03:16.857Z"
+  },
+  "size": 8640,
+  "spec_version": "0.1.0"
+}
