@@ -1,5 +1,5 @@
-version: "0.0.14"
-name: "GLASS mocks"
+spec_version: "0.1.0"
+label: "GLASS mocks"
 description: |
   Validation of the B-mode estimators, covariances and PTE
   convention on 350 systematics-free GLASS lognormal realizations.
@@ -26,55 +26,11 @@ description: |
   [analytic covariances](#../../analyses.covariances.outputs.pure_eb_covariance_reference), not a mock sample
   covariance, enter the PTEs.
 
-inputs:
-
-  - id: glass_mock_xi_fine
-    from: ../glass_mock_xi_fine
-
-  - id: glass_mock_xi_reporting
-    from: ../glass_mock_xi_reporting
-
-  - id: glass_mock_cl
-    from: ../glass_mock_cl
-
-  - id: glass_mock_sampling
-    from: ../glass_mock_sampling
-
-  - id: glass_mock_realization_00001
-    from: ../glass_mock_realization_00001
-
-  - id: xi_integration
-    from: ../xi_integration
-
-  - id: cl_cov_reporting
-    from: ../cl_cov_reporting
-
-  - id: cov_integration_reference
-    from: ../cov_integration_reference
-
-  - id: cov_reporting_reference
-    from: ../cov_reporting_reference
-
-  - id: cl_cov_reference
-    from: ../cl_cov_reference
-
-  - id: pure_eb_covariance_reference
-    from: ../pure_eb_covariance_reference
-
-  - id: redshift_distributions
-    from: ../redshift_distributions
-
-  - id: survey_areas
-    from: ../survey_areas
-
-  - id: cosmology_snapshot
-    from: ../cosmology_snapshot
-
 outputs:
 
   # ── The per-realization data vectors ─────────────────────────────────────
 
-  - id: mock_cosebis_modes
+  mock_cosebis_modes:
     type: data
     format: npz
     description: |
@@ -87,16 +43,16 @@ outputs:
       12.05′–82.14′.
       [mock_cosebis_modes_full](#outputs.mock_cosebis_modes_full) is
       the 1–250 arcmin counterpart.
-    inputs: [glass_mock_xi_fine]
-    decisions: [mock_suite]
+    inputs: [mocks.glass_mock_xi_fine]
+    decisions: [paper.mock_suite]
     recipe:
       command: >
-        python src/workflow/scripts/mock_cosebis_scatter.py
-        --xi-ensemble {inputs.glass_mock_xi_fine} --out-file {output}
+        python ../../../../src/workflow/scripts/mock_cosebis_scatter.py
+        --xi-ensemble {inputs.mocks.glass_mock_xi_fine} --out-file {output}
         --nmodes 20
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: mock_cosebis_modes_full
+  mock_cosebis_modes_full:
     type: data
     format: npz
     description: |
@@ -104,16 +60,16 @@ outputs:
       realizations, stacked as a 350 × 20 pair: as
       [mock_cosebis_modes](#outputs.mock_cosebis_modes), over the
       1–250 arcmin range of the full-range data PTEs.
-    inputs: [glass_mock_xi_fine]
-    decisions: [mock_suite]
+    inputs: [mocks.glass_mock_xi_fine]
+    decisions: [paper.mock_suite]
     recipe:
       command: >
-        python src/workflow/scripts/mock_cosebis_scatter.py
-        --xi-ensemble {inputs.glass_mock_xi_fine} --out-file {output}
+        python ../../../../src/workflow/scripts/mock_cosebis_scatter.py
+        --xi-ensemble {inputs.mocks.glass_mock_xi_fine} --out-file {output}
         --nmodes 20 --theta-min 1.0 --theta-max 250.0
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: mock_pure_eb_modes
+  mock_pure_eb_modes:
     type: data
     format: npz
     description: |
@@ -126,22 +82,20 @@ outputs:
       [quadrature](#decisions.pure_eb_integration_method). Under
       `npairs` [weights](#decisions.pure_eb_rebinning_weights) each
       realization is averaged with its own pair counts.
-    inputs: [glass_mock_xi_fine, glass_mock_xi_reporting]
-    decisions: [mock_suite, pure_eb_integration_method, pure_eb_rebinning_weights, pure_eb_integration_limits, decomposition_method]
+    inputs: [mocks.glass_mock_xi_fine, mocks.glass_mock_xi_reporting]
+    decisions: [paper.mock_suite, paper.pure_eb_integration_method, paper.pure_eb_rebinning_weights, paper.pure_eb_integration_limits, paper.decomposition_method]
     recipe:
       command: >
-        python src/workflow/scripts/mock_pure_eb_scatter.py
-        --fine-ensemble {inputs.glass_mock_xi_fine}
-        --reporting-ensemble {inputs.glass_mock_xi_reporting}
-        --integration-method {decisions.pure_eb_integration_method}
-        --rebinning-weights {decisions.pure_eb_rebinning_weights}
-        --integration-limits {decisions.pure_eb_integration_limits}
+        python ../../../../src/workflow/scripts/mock_pure_eb_scatter.py
+        --fine-ensemble {inputs.mocks.glass_mock_xi_fine}
+        --reporting-ensemble {inputs.mocks.glass_mock_xi_reporting}
+        --integration-method {decisions.paper.pure_eb_integration_method}
+        --rebinning-weights {decisions.paper.pure_eb_rebinning_weights}
+        --integration-limits {decisions.paper.pure_eb_integration_limits}
         --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  # ── The six-statistic campaign ───────────────────────────────────────────
-
-  - id: mock_per_mock_statistics
+  mock_per_mock_statistics:
     type: data
     format: npz
     description: |
@@ -154,26 +108,26 @@ outputs:
       masks, and the covariance triple, scale cuts and any skipped
       realizations. The campaign's σ, χ² and PTE summaries derive from
       this file.
-    inputs: [mock_cosebis_modes, mock_cosebis_modes_full, mock_pure_eb_modes, glass_mock_xi_fine, glass_mock_cl, xi_integration, cov_integration_reference, pure_eb_covariance_reference, cl_cov_reference]
-    decisions: [reference_covariance, mock_suite, fiducial_catalog, fiducial_blind, pte_definition, integration_grid]
+    inputs: [mock_cosebis_modes, mock_cosebis_modes_full, mock_pure_eb_modes, mocks.glass_mock_xi_fine, mocks.glass_mock_cl, catalog_processing.xi_integration, covariances.cov_integration_reference, covariances.pure_eb_covariance_reference, covariances.cl_cov_reference]
+    decisions: [paper.reference_covariance, paper.mock_suite, paper.fiducial_catalog, paper.fiducial_blind, paper.pte_definition, paper.integration_grid]
     recipe:
       command: >
-        c=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.glass_mock_cl} -C $c &&
-        python src/workflow/scripts/mock_campaign_analysis.py
+        c=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.mocks.glass_mock_cl} -C $c &&
+        python ../../../../src/workflow/scripts/mock_campaign_analysis.py
         --cosebis-ensemble {inputs.mock_cosebis_modes}
         --cosebis-ensemble-full {inputs.mock_cosebis_modes_full}
         --pure-ensemble {inputs.mock_pure_eb_modes}
-        --fine-ensemble {inputs.glass_mock_xi_fine}
+        --fine-ensemble {inputs.mocks.glass_mock_xi_fine}
         --cl-dir "$c"
-        --cosebis-xi-grid {inputs.xi_integration}
-        --cosebis-cov {inputs.cov_integration_reference}
-        --pure-cov {inputs.pure_eb_covariance_reference}
-        --cl-cov {inputs.cl_cov_reference}
-        --label {decisions.reference_covariance}
+        --cosebis-xi-grid {inputs.catalog_processing.xi_integration}
+        --cosebis-cov {inputs.covariances.cov_integration_reference}
+        --pure-cov {inputs.covariances.pure_eb_covariance_reference}
+        --cl-cov {inputs.covariances.cl_cov_reference}
+        --label {decisions.paper.reference_covariance}
         --emit-stats {output}
-      resources: { cpus: 1, memory: "8GB" }
+      resources: {cpus: 1, memory: "8GB"}
 
-  - id: mock_min_pte_scale_cut_scan
+  mock_min_pte_scale_cut_scan:
     type: data
     format: json
     description: |
@@ -209,18 +163,18 @@ outputs:
       plane's extremes come from few, highly correlated degrees of
       freedom at small θ and the known large-scale contamination at
       large θ_max.
-    inputs: [mock_per_mock_statistics, glass_mock_xi_fine, mock_pure_eb_modes, xi_integration, cov_integration_reference, pure_eb_covariance_reference]
-    decisions: [reference_covariance, mock_suite, pte_definition, integration_grid]
+    inputs: [mock_per_mock_statistics, mocks.glass_mock_xi_fine, mock_pure_eb_modes, catalog_processing.xi_integration, covariances.cov_integration_reference, covariances.pure_eb_covariance_reference]
+    decisions: [paper.reference_covariance, paper.mock_suite, paper.pte_definition, paper.integration_grid]
     recipe:
       command: >
-        python src/workflow/scripts/min_pte_window_scan.py
+        python ../../../../src/workflow/scripts/min_pte_window_scan.py
         --per-mock-statistics {inputs.mock_per_mock_statistics}
-        --mock-xi-fine {inputs.glass_mock_xi_fine}
+        --mock-xi-fine {inputs.mocks.glass_mock_xi_fine}
         --mock-pure-eb-modes {inputs.mock_pure_eb_modes}
-        --cosebis-xi-grid {inputs.xi_integration}
-        --covariance {inputs.cov_integration_reference}
-        --pure-covariance {inputs.pure_eb_covariance_reference}
-        --reference-covariance {decisions.reference_covariance}
+        --cosebis-xi-grid {inputs.catalog_processing.xi_integration}
+        --covariance {inputs.covariances.cov_integration_reference}
+        --pure-covariance {inputs.covariances.pure_eb_covariance_reference}
+        --reference-covariance {decisions.paper.reference_covariance}
         --xi-min-sep 0.5 --xi-max-sep 300.0 --xi-nbins 1000
         --reporting-theta-min 1.0 --reporting-theta-max 250.0 --reporting-edges 21
         --fiducial-window 9 16
@@ -228,9 +182,9 @@ outputs:
         --cosebi-roots interpolate_ratio
         --processes 24
         --emit calibration --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: mock_campaign_evidence
+  mock_campaign_evidence:
     type: data
     format: json
     description: |
@@ -253,12 +207,12 @@ outputs:
     inputs: [mock_per_mock_statistics]
     recipe:
       command: >
-        python src/workflow/scripts/mock_campaign_analysis.py
+        python ../../../../src/workflow/scripts/mock_campaign_analysis.py
         --from-stats {inputs.mock_per_mock_statistics}
         --emit evidence --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: mock_sigma_ratio_figure
+  mock_sigma_ratio_figure:
     type: figure
     format: pdf
     description: |
@@ -269,15 +223,15 @@ outputs:
       covariance amplitude; against one at a different noise it also
       carries the noise mismatch.
     inputs: [mock_per_mock_statistics]
-    decisions: [reference_covariance]
+    decisions: [paper.reference_covariance]
     recipe:
       command: >
-        python src/workflow/scripts/mock_campaign_analysis.py
+        python ../../../../src/workflow/scripts/mock_campaign_analysis.py
         --from-stats {inputs.mock_per_mock_statistics}
         --emit sigma-ratio-figure --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: mock_validation_figure
+  mock_validation_figure:
     type: figure
     format: png
     description: |
@@ -303,22 +257,20 @@ outputs:
       [glass_mock_cl](#inputs.glass_mock_cl), since
       [mock_per_mock_statistics](#outputs.mock_per_mock_statistics)
       stores only the in-cut bands.
-    inputs: [mock_per_mock_statistics, mock_campaign_evidence, glass_mock_cl]
-    decisions: [reference_covariance, mock_suite]
+    inputs: [mock_per_mock_statistics, mock_campaign_evidence, mocks.glass_mock_cl]
+    decisions: [paper.reference_covariance, paper.mock_suite]
     recipe:
       command: >
-        c=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.glass_mock_cl} -C $c &&
-        python src/workflow/scripts/mock_validation_figure.py
+        c=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.mocks.glass_mock_cl} -C $c &&
+        python ../../../../src/workflow/scripts/mock_validation_figure.py
         --per-mock-statistics {inputs.mock_per_mock_statistics}
         --campaign-evidence {inputs.mock_campaign_evidence}
         --cl-dir "$c"
         --range full
         --output {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  # ── The raw ξ_± check, upstream of every mode filter ─────────────────────
-
-  - id: mock_xi_input_theory
+  mock_xi_input_theory:
     type: data
     format: npz
     description: |
@@ -336,18 +288,18 @@ outputs:
       from ℓ ~ 10⁴. The unbanded transform (`xip_untruncated` /
       `xim_untruncated`) and the curved-sky FFTLog result are written
       alongside.
-    inputs: [glass_mock_xi_reporting, cosmology_snapshot, redshift_distributions]
-    decisions: [mock_suite]
+    inputs: [mocks.glass_mock_xi_reporting, covariances.cosmology_snapshot, paper.nz_blind_a, paper.nz_blind_b, paper.nz_blind_c]
+    decisions: [paper.mock_suite]
     recipe:
       command: >
-        python src/workflow/scripts/mock_xi_input_theory.py
-        --cosmology-json {inputs.cosmology_snapshot}
-        --reporting-ensemble {inputs.glass_mock_xi_reporting}
-        --cat-config src/cosmo_val/cat_config.yaml
+        python ../../../../src/workflow/scripts/mock_xi_input_theory.py
+        --cosmology-json {inputs.covariances.cosmology_snapshot}
+        --reporting-ensemble {inputs.mocks.glass_mock_xi_reporting}
+        --cat-config ../../../../src/cosmo_val/cat_config.yaml
         --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: mock_xi_validation_figure
+  mock_xi_validation_figure:
     type: figure
     format: png
     description: |
@@ -367,18 +319,18 @@ outputs:
       1′) is reproduced bin for bin by band-limiting the theory at
       ℓ = 4096, the simulation's resolution, wholly outside the
       fiducial cut.
-    inputs: [glass_mock_xi_reporting, mock_xi_input_theory, cov_reporting_reference]
-    decisions: [mock_suite]
+    inputs: [mocks.glass_mock_xi_reporting, mock_xi_input_theory, covariances.cov_reporting_reference]
+    decisions: [paper.mock_suite]
     recipe:
       command: >
-        python src/workflow/scripts/mock_xi_validation.py
-        --reporting-ensemble {inputs.glass_mock_xi_reporting}
+        python ../../../../src/workflow/scripts/mock_xi_validation.py
+        --reporting-ensemble {inputs.mocks.glass_mock_xi_reporting}
         --theory {inputs.mock_xi_input_theory}
-        --covariance {inputs.cov_reporting_reference}
+        --covariance {inputs.covariances.cov_reporting_reference}
         --emit figure --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: mock_xi_validation_stats
+  mock_xi_validation_stats:
     type: data
     format: json
     description: |
@@ -398,21 +350,21 @@ outputs:
         delivered count at 1′, falling monotonically to 0.87 at 221′ as
         annuli run off the footprint edge — the geometry effect the
         pure-mode scatter inherits at large θ.
-    inputs: [glass_mock_xi_reporting, mock_xi_input_theory, cov_reporting_reference, survey_areas, glass_mock_sampling, glass_mock_realization_00001]
-    decisions: [mock_suite, fiducial_catalog]
+    inputs: [mocks.glass_mock_xi_reporting, mock_xi_input_theory, covariances.cov_reporting_reference, paper.survey_areas, mocks.generation.glass_mock_sampling, mocks.generation.glass_mock_realization_00001]
+    decisions: [paper.mock_suite, paper.fiducial_catalog]
     recipe:
       command: >
-        python src/workflow/scripts/mock_xi_validation.py
-        --reporting-ensemble {inputs.glass_mock_xi_reporting}
+        python ../../../../src/workflow/scripts/mock_xi_validation.py
+        --reporting-ensemble {inputs.mocks.glass_mock_xi_reporting}
         --theory {inputs.mock_xi_input_theory}
-        --covariance {inputs.cov_reporting_reference}
-        --survey-properties {decisions.fiducial_catalog}
-        --sampling {inputs.glass_mock_sampling}
-        --realization-summary {inputs.glass_mock_realization_00001}
+        --covariance {inputs.covariances.cov_reporting_reference}
+        --survey-properties {decisions.paper.fiducial_catalog}
+        --sampling {inputs.mocks.generation.glass_mock_sampling}
+        --realization-summary {inputs.mocks.generation.glass_mock_realization_00001}
         --emit stats --out-file {output}
-      resources: { cpus: 1, memory: "2GB" }
+      resources: {cpus: 1, memory: "2GB"}
 
-  - id: mock_mean_vector_stats
+  mock_mean_vector_stats:
     type: data
     format: json
     description: |
@@ -431,17 +383,17 @@ outputs:
       a small-scale residual the cut excludes, so ξ_+^B reads PTE 0.004
       on the full range and 0.13 inside the cut.
     inputs: [mock_per_mock_statistics]
-    decisions: [reference_covariance, pte_definition, reporting_binning]
+    decisions: [paper.reference_covariance, paper.pte_definition, paper.reporting_binning]
     recipe:
       command: >
-        python src/workflow/scripts/mock_mean_vector_plot.py
+        python ../../../../src/workflow/scripts/mock_mean_vector_plot.py
         --stats {inputs.mock_per_mock_statistics}
-        --label {decisions.reference_covariance}
-        --reporting-binning {decisions.reporting_binning}
+        --label {decisions.paper.reference_covariance}
+        --reporting-binning {decisions.paper.reporting_binning}
         --emit stats --out-file {output}
-      resources: { cpus: 1, memory: "2GB" }
+      resources: {cpus: 1, memory: "2GB"}
 
-  - id: clbb_variance_ratios
+  clbb_variance_ratios:
     type: data
     format: json
     description: |
@@ -460,46 +412,21 @@ outputs:
       directly; for one sampled differently it measures the noise
       difference the [reference covariance](#decisions.reference_covariance)
       must follow.
-    inputs: [cl_cov_reference, cl_cov_reporting, glass_mock_cl]
-    decisions: [mock_suite, fiducial_catalog, fiducial_blind]
+    inputs: [covariances.cl_cov_reference, covariances.cl_cov_reporting, mocks.glass_mock_cl]
+    decisions: [paper.mock_suite, paper.fiducial_catalog, paper.fiducial_blind]
     recipe:
       command: >
-        c=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.glass_mock_cl} -C $c &&
-        python src/workflow/scripts/clbb_variance_ratios.py
-        --cl-cov-reference {inputs.cl_cov_reference}
-        --cl-cov-data {inputs.cl_cov_reporting}
+        c=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.mocks.glass_mock_cl} -C $c &&
+        python ../../../../src/workflow/scripts/clbb_variance_ratios.py
+        --cl-cov-reference {inputs.covariances.cl_cov_reference}
+        --cl-cov-data {inputs.covariances.cl_cov_reporting}
         --cl-files "$c/cl_glass_mock_*_4096.npy"
         --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
-
-decisions:
-  integration_grid:
-    from: ../../integration_grid
-  pte_definition:
-    from: ../../pte_definition
-  decomposition_method:
-    from: ../../decomposition_method
-  reporting_binning:
-    from: ../../reporting_binning
-  fiducial_catalog:
-    from: ../../fiducial_catalog
-  fiducial_blind:
-    from: ../../fiducial_blind
-  pure_eb_integration_method:
-    from: ../../pure_eb_integration_method
-  pure_eb_rebinning_weights:
-    from: ../../pure_eb_rebinning_weights
-  pure_eb_integration_limits:
-    from: ../../pure_eb_integration_limits
-  reference_covariance:
-    from: ../../reference_covariance
-  mock_suite:
-    from: ../../mock_suite
+      resources: {cpus: 1, memory: "4GB"}
 
 prior_insights:
 
   paper_iv_inka_overestimates_variance:
-    id: paper_iv_inka_overestimates_variance
     label: "Paper IV's iNKA covariance overestimates the small-scale variance"
     claim: |
       The Gaussian iNKA covariance adopted by UNIONS Paper IV
@@ -509,38 +436,36 @@ prior_insights:
       against the mocks — and Paper IV attributes the gap to iNKA accounting for a spatially
       varying galaxy number density, which breaks the stationary-noise
       assumption the other two estimates make.
-    notes: |
+    evidence:
+      - doi: "10.48550/arXiv.2605.13543"
+        quote:
+          exact: "However, the estimate computed from the Gaussian part of iNKA tends to overestimate the variance."
+        location:
+          value: page=6
+      - doi: "10.48550/arXiv.2605.13543"
+        quote:
+          exact: "There is a discrepancy of 15% between the NaMaster estimate and the one obtained from mocks."
+        location:
+          value: page=6
+      - doi: "10.48550/arXiv.2605.13543"
+        quote:
+          exact: "the iNKA covariance used in this work overestimates by around 20% the uncertainty compared to what is obtained from OneCovariance and GLASS simulations"
+        location:
+          value: page=14
+      - doi: "10.48550/arXiv.2605.13543"
+        quote:
+          exact: "An underlying assumption in OneCovariance and GLASS mocks is that the noise is stationary. This is not true if the object density varies strongly across the sky."
+        location:
+          value: page=14
+
+    description: |
       The same GLASS suite is on the other side of that comparison and
       is under-noised by a comparable factor; the two effects add (see
       [mocks_are_over_constraining](#findings.mocks_are_over_constraining)).
-    created_at: "2026-08-29T00:00:00Z"
-    evidence:
-      - id: ev_main_text
-        doi: "10.48550/arXiv.2605.13543"
-        quote:
-          exact: "However, the estimate computed from the Gaussian part of iNKA tends to overestimate the variance."
-        location: { page: 6 }
-      - id: ev_caption_15
-        doi: "10.48550/arXiv.2605.13543"
-        quote:
-          exact: "There is a discrepancy of 15% between the NaMaster estimate and the one obtained from mocks."
-        location: { page: 6 }
-      - id: ev_appendix_20
-        doi: "10.48550/arXiv.2605.13543"
-        quote:
-          exact: "the iNKA covariance used in this work overestimates by around 20% the uncertainty compared to what is obtained from OneCovariance and GLASS simulations"
-        location: { page: 14 }
-      - id: ev_mechanism
-        doi: "10.48550/arXiv.2605.13543"
-        quote:
-          exact: "An underlying assumption in OneCovariance and GLASS mocks is that the noise is stationary. This is not true if the object density varies strongly across the sky."
-        location: { page: 14 }
-
 
 findings:
 
   mock_xi_matches_input_theory_above_band_limit:
-    id: mock_xi_matches_input_theory_above_band_limit
     label: "Mock ξ_± matches input theory above the band limit"
     claim: |
       Above ≈6′ the across-realization mean ξ_± of the GLASS
@@ -551,7 +476,11 @@ findings:
       magnitude and ξ_+ ringing by up to 15%, because the maps are
       band-limited at ℓ_max = NSide = 4096; these scales lie outside
       the fiducial cut.
-    notes: |
+    evidence:
+      - artifact: mock_xi_validation_stats
+      - artifact: mock_xi_validation_figure
+
+    description: |
       350 realizations. Inside the 12′–83′ window |mean/theory − 1| ≤
       0.03 for ξ_+ and ≤ 0.04 for ξ_-; bin by bin |mean − theory| ≤ 0.33
       σ_ana (ξ_+) and ≤ 0.46 σ_ana (ξ_-) against an error of the mean
@@ -575,16 +504,8 @@ findings:
       last multipole makes the same comparison look like a
       catastrophic small-scale failure. Any use of this suite below
       ≈6′, in ξ_- especially, measures the band limit.
-    created_at: "2026-09-13T00:00:00Z"
-    derived: true
-    evidence:
-      - id: ev1
-        artifact: mock_xi_validation_stats
-      - id: ev2
-        artifact: mock_xi_validation_figure
 
   mock_xi_scatter_falls_below_analytic_at_large_theta:
-    id: mock_xi_scatter_falls_below_analytic_at_large_theta
     label: "Mock ξ_+ scatter falls below analytic σ above 100′"
     claim: |
       Against the
@@ -596,7 +517,10 @@ findings:
       less large-scale sample variance than the analytic covariance
       predicts — a reading of the residual, not an established
       mechanism.
-    notes: |
+    evidence:
+      - artifact: mock_xi_validation_stats
+
+    description: |
       In the data-matched `baseline` suite against the data's Gaussian
       covariance, σ_emp/σ_ana inside 12′–83′ reads 0.91–1.09 (ξ_+) and
       1.00–1.06 (ξ_-); above 96′ ξ_- sits at 1.02–1.09 and ξ_+ at
@@ -616,14 +540,8 @@ findings:
       floats with the area convention) is the footprint-edge effect the
       noise-only pure-mode statistics inherit at large θ; it is
       invisible in raw ξ_± for the reason above.
-    created_at: "2026-09-13T00:00:00Z"
-    derived: true
-    evidence:
-      - id: ev1
-        artifact: mock_xi_validation_stats
 
   mocks_are_over_constraining:
-    id: mocks_are_over_constraining
     label: "The v1.4.6.3_v2 suite's galaxy density is 17% above the data's"
     claim: |
       Because of an error in the catalog generation, the galaxy number
@@ -633,7 +551,12 @@ findings:
       against analytic covariances recomputed at the realizations'
       galaxy density, whereas the data-matched `baseline` suite is held
       directly against the data covariances.
-    notes: |
+    evidence:
+      - artifact: clbb_variance_ratios
+      - artifact: mock_sigma_ratio_figure
+    scope: "The published GLASS v1.4.6.3_v2 suite against the v1.4.6.3 leak-corrected fiducial catalog (`published` machinery/empirical 0.728/0.706; data-matched `baseline` 1.000/0.967)."
+
+    description: |
       **Size.** The `v1.4.6.3_v2` suite samples 6.0905 arcmin⁻²
       unit-weight galaxies on the 2757.25 deg² of occupied v1.4.6
       pixels, about 60.4 M per realization, against the fiducial
@@ -673,17 +596,8 @@ findings:
       direction; part of that gap is plausibly the mocks being
       under-noised. The two effects are additive and nothing here
       quantifies the split.
-    created_at: "2026-08-29T00:00:00Z"
-    derived: true
-    evidence:
-      - id: ev1
-        artifact: clbb_variance_ratios
-      - id: ev2
-        artifact: mock_sigma_ratio_figure
-    scope: "The published GLASS v1.4.6.3_v2 suite against the v1.4.6.3 leak-corrected fiducial catalog (`published` machinery/empirical 0.728/0.706; data-matched `baseline` 1.000/0.967)."
 
   covariance_amplitude_validated:
-    id: covariance_amplitude_validated
     label: "Analytic σ matches the mock scatter at the fiducial cuts"
     claim: |
       At the fiducial cuts the analytic σ of each B-mode statistic
@@ -692,7 +606,16 @@ findings:
       agreement degrades on large scales outside the fiducial cuts,
       which PSF leakage already excludes (Paper I), so the
       miscalibration does not affect the choice of scale cuts.
-    notes: |
+    evidence:
+      - artifact: mock_campaign_evidence
+        quote:
+          exact: '"median": 1.0407183334974905'
+      - artifact: mock_campaign_evidence
+        quote:
+          exact: '"median": 0.9812997317220769'
+    scope: "350 data-matched GLASS realizations against the data covariances (`baseline`), fiducial scale cuts (with `published` v1.4.6.3_v2 values noted)."
+
+    description: |
       In the data-matched `baseline` suite held directly against the
       data covariances, as σ_emp/σ_ana (the inverse of the paper's
       σ_ana/σ_emp ratio): COSEBI B_1–B_20 median 1.041 (range
@@ -709,20 +632,8 @@ findings:
       against the data's own covariances directly, it validates the
       covariances entering the null tests, not just the covariance
       machinery.
-    created_at: "2026-08-29T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: mock_campaign_evidence
-        quote:
-          exact: '"median": 1.0407183334974905'
-      - id: ev2
-        artifact: mock_campaign_evidence
-        quote:
-          exact: '"median": 0.9812997317220769'
-    scope: "350 data-matched GLASS realizations against the data covariances (`baseline`), fiducial scale cuts (with `published` v1.4.6.3_v2 values noted)."
 
   chi2_machinery_conservative:
-    id: chi2_machinery_conservative
     label: "The null tests are conservative"
     claim: |
       The null tests use only the Gaussian part of the covariance,
@@ -731,7 +642,16 @@ findings:
       conservative: a test that passes with the Gaussian-only
       covariance would generally pass with a more complete covariance
       estimate, as the simulations confirm.
-    notes: |
+    evidence:
+      - artifact: mock_campaign_evidence
+        quote:
+          exact: '"chi2_mean": 6.418132939084542'
+      - artifact: mock_campaign_evidence
+        quote:
+          exact: '"chi2_mean": 16.396916247026443'
+    scope: "350 data-matched GLASS realizations at fiducial scale cuts against data covariances (`baseline`)."
+
+    description: |
       The non-Gaussian share of the ξ_± diagonal variance within the
       fiducial cuts is 11% (see
       [mock_ptes_skew_low_by_ng_term](#../../findings.mock_ptes_skew_low_by_ng_term)).
@@ -744,20 +664,8 @@ findings:
       slightly below for C_ℓ^BB, 16.40 against 17 (`published`: 6.84,
       22.12, 8.64, 7.73, 16.04, 16.47). A mean χ² above ν makes the
       reported PTEs lower than the true tail probabilities.
-    created_at: "2026-08-29T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: mock_campaign_evidence
-        quote:
-          exact: '"chi2_mean": 6.418132939084542'
-      - id: ev2
-        artifact: mock_campaign_evidence
-        quote:
-          exact: '"chi2_mean": 16.396916247026443'
-    scope: "350 data-matched GLASS realizations at fiducial scale cuts against data covariances (`baseline`)."
 
   tests_are_not_redundant:
-    id: tests_are_not_redundant
     label: "Null-test statistics are not redundant"
     claim: |
       The six B-mode test statistics are not perfectly correlated
@@ -767,7 +675,12 @@ findings:
       minimum PTE over the six skews low and its threshold is
       calibrated on the mocks
       ([pte_threshold](#../../analyses.significance.decisions.pte_threshold)).
-    notes: |
+    evidence:
+      - artifact: mock_campaign_evidence
+        quote:
+          exact: "0.7377686873430731"
+    scope: "350 data-matched GLASS realizations (`baseline`), fiducial scale cuts, six-statistic χ² and PTE stacks."
+    description: |
       χ² Pearson correlations across the 350 data-matched `baseline`
       realizations (`correlations.chi2.pearson_matrix` in
       `mock_campaign_evidence`). Different families, 0.21–0.42: 0.37
@@ -776,10 +689,13 @@ findings:
       ξ_+^B–ξ_tot^B and 0.64 ξ_-^B–ξ_tot^B (nested by construction),
       0.53 B_{n≤6}–B_{n≤20}. The PTE Pearson matrix tells the same
       story (0.29 for B_{n≤6} with C_ℓ^BB).
-    created_at: "2026-08-29T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: mock_campaign_evidence
-        quote:
-          exact: "0.7377686873430731"
-    scope: "350 data-matched GLASS realizations (`baseline`), fiducial scale cuts, six-statistic χ² and PTE stacks."
+
+analyses:
+  catalog_processing:
+    path: ../../../catalog_processing
+  covariances:
+    path: ../../../covariances
+  mocks:
+    path: ../../../mocks
+  paper:
+    path: ../../../..

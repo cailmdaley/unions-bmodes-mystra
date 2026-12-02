@@ -5,8 +5,8 @@
 # and harmonic-space null tests of the ShapePipe v1.4 catalogs, from the catalogs
 # to each reported figure, table and finding.
 
-version: "0.0.14"
-name: "UNIONS-3500 B-mode Validation"
+spec_version: "0.1.0"
+label: "UNIONS-3500 B-mode Validation"
 description: |
   B-mode null tests of the UNIONS-3500 ShapePipe v1.4 shear catalogs (Daley et
   al. 2026). Pure-mode correlation functions, COSEBIs and harmonic-space power
@@ -17,39 +17,49 @@ description: |
 # Top-level inputs: what came from outside this analysis, the catalogs of Paper I,
 # the n(z) and the survey areas.
 # -----------------------------------------------------------------------------
+
 inputs:
-  - id: shapepipe_v14_catalogs
-    type: data
-    description: |
-      ShapePipe v1.4 cosmic-shear catalogs from Paper I
-      (Hervas-Peters et al. 2026, Table H.1). Four variants enter the
-      null tests:
-      initial (size cut r_h,gal/r_h,psf > 0.5), size-cut (> 0.707;
-      fiducial), masked (size-cut plus stellar-halo masking, 13%
-      area loss) and relaxed-flags (size-cut with relaxed
-      SExtractor deblending flags, +26% n_eff). Each comes with and
-      without the object-wise PSF-leakage correction; the corrected
-      versions are fiducial. A fifth, v1.4.6, is the footprint of the
-      [published GLASS suite](#decisions.mock_suite). The files are the
-      released cut catalogs at
-      `vos:cfis/weak_lensing/ShapePipe/v1.4.x/v{version}/`;
-      `src/cosmo_val/cat_config.yaml` holds every null-test variant's path.
-    source: "data/v1.4.x/v{version}/unions_shapepipe_cut_struc_2024_v{version}.fits"
+  catalog_v1_4_5:
+    label: ShapePipe v1.4.5 cut catalog
+    description: 'Initial catalog: size cut r_h,gal/r_h,psf > 0.5.'
+    path: data/v1.4.x/v1.4.5/unions_shapepipe_cut_struc_2024_v1.4.5.fits
 
-  - id: redshift_distributions
-    type: data
-    description: |
-      The fiducial catalog's SOM-calibrated photometric n(z), one per
-      blind (A / B / C). Every catalog version uses it: the n(z) enters
-      theory and covariances, never the measured data vectors, and the
-      B-mode covariance
-      of a null signal is shape noise in configuration space and moves
-      by under 0.5% between n(z) in harmonic space
-      ([bmode_null_tests_insensitive_to_blinding](#findings.bmode_null_tests_insensitive_to_blinding)).
-    source: "data/nz/nz_SP_v1.4.6.3_{blind}.txt"
+  catalog_v1_4_6:
+    label: ShapePipe v1.4.6 cut catalog
+    description: v1.4.6 catalog, whose footprint the published GLASS suite was drawn on.
+    path: data/v1.4.x/v1.4.6/unions_shapepipe_cut_struc_2024_v1.4.6.fits
 
-  - id: survey_areas
-    type: data
+  catalog_v1_4_6_3:
+    label: ShapePipe v1.4.6.3 cut catalog
+    description: 'Size-cut catalog (fiducial): r_h,gal/r_h,psf > 0.707, with the v1.4.6.3 PSF-size fix.'
+    path: data/v1.4.x/v1.4.6.3/unions_shapepipe_cut_struc_2024_v1.4.6.3.fits
+
+  catalog_v1_4_8:
+    label: ShapePipe v1.4.8 cut catalog
+    description: 'Masked catalog: the size-cut sample with stellar-halo masking (13% area loss).'
+    path: data/v1.4.x/v1.4.8/unions_shapepipe_cut_struc_2024_v1.4.8.fits
+
+  catalog_v1_4_11_3:
+    label: ShapePipe v1.4.11.3 cut catalog
+    description: 'Relaxed-flags catalog: the size-cut sample with relaxed SExtractor deblending flags (+26% n_eff).'
+    path: data/v1.4.x/v1.4.11.3/unions_shapepipe_cut_struc_2024_v1.4.11.3.fits
+
+  nz_blind_a:
+    label: n(z), blind A
+    description: SOM-calibrated n(z) of the fiducial catalog, blind A.
+    path: data/nz/nz_SP_v1.4.6.3_A.txt
+
+  nz_blind_b:
+    label: n(z), blind B
+    description: SOM-calibrated n(z) of the fiducial catalog, blind B.
+    path: data/nz/nz_SP_v1.4.6.3_B.txt
+
+  nz_blind_c:
+    label: n(z), blind C
+    description: SOM-calibrated n(z) of the fiducial catalog, blind C.
+    path: data/nz/nz_SP_v1.4.6.3_C.txt
+
+  survey_areas:
     description: |
       The survey area of each catalog, in deg²: 2894.03 for every
       variant but the masked one (2517.02). The values are Paper I's,
@@ -61,20 +71,18 @@ inputs:
       at nside 4096, from the
       [catalog summary](#analyses.catalog_processing.outputs.catalog_summary)),
       so the area is a convention, shared with Papers III and IV.
-    source: "data/survey_areas.yaml"
+    path: "data/survey_areas.yaml"
 
-  - id: xi_measurements
-    type: data
+  xi_measurements:
     description: |
       TreeCorr ξ_± of every catalog variant, with and without the
       object-wise PSF-leakage correction, on the 20-bin reporting grid and
       the 1000-bin integration grid, as measured from
       [the catalogs](#inputs.shapepipe_v14_catalogs). Delivered here so the
       analysis runs without them.
-    source: "data/products/xi_measurements.tar.gz"
+    path: "data/products/xi_measurements.tar.gz"
 
-  - id: xi_covariances
-    type: data
+  xi_covariances:
     description: |
       CosmoCov ξ_± covariances of every catalog variant: Gaussian on the
       1000-bin integration grid, and Gaussian plus non-Gaussian on the
@@ -82,78 +90,24 @@ inputs:
       variant enters through its survey area, n_eff and σ_e, so the
       corrected and uncorrected forms of a catalog share one covariance.
       Delivered here so the analysis runs without CosmoCov.
-    source: "data/products/xi_covariances.tar"
+    path: "data/products/xi_covariances.tar"
 
-  - id: cl_measurements
-    type: data
+  cl_measurements:
     description: |
       NaMaster C_ℓ bandpowers (EE, EB, BB) of every catalog variant, with and
       without the object-wise PSF-leakage correction, on the 32-bandpower
       √ℓ-spaced reporting grid over 8 ≤ ℓ ≤ 2048. Delivered here so
       harmonic-space figures run without the shear catalogs or NaMaster.
-    source: "data/products/cl_measurements.tar.gz"
+    path: "data/products/cl_measurements.tar.gz"
 
-  - id: cl_covariances
-    type: data
+  cl_covariances:
     description: |
       Gaussian (NaMaster iNKA) covariances of the 32-bandpower reporting-grid
       C_ℓ bandpowers for every catalog variant, with and without the
       object-wise PSF-leakage correction, at blind A. Delivered here so
       harmonic-space figures run without NaMaster.
-    source: "data/products/cl_covariances.tar.gz"
+    path: "data/products/cl_covariances.tar.gz"
 
-# -----------------------------------------------------------------------------
-# Top-level outputs: every figure, table and metric the report shows or the
-# findings cite, re-exported from the sub-analysis that computes it. Figures run
-# in the paper's order.
-# -----------------------------------------------------------------------------
-outputs:
-  # The B-mode data vectors of the fiducial catalog, each in units of its
-  # uncertainty: pure E/B ξ±, COSEBI B_n (full range over the fiducial cut; the
-  # >4σ first mode at full range is the visible evidence behind
-  # `ccd_scale_cosebi_pattern`), and Cℓ^BB with Cℓ^EB.
-  - {id: fig_pure_eb_decomposition, from: significance.pure_eb_data_vector_figure}
-  - {id: fig_cosebis_fiducial, from: significance.cosebis_data_vector_figure}
-  - {id: fig_cl_fiducial, from: significance.cl_data_vector_figure}
-
-  # The pure E/B covariance, and the mock validation of estimators and
-  # covariances that licenses it.
-  - {id: fig_eb_covariance, from: covariances.pure_eb_covariance_figure}
-  - {id: fig_mock_validation, from: validation.mock_validation_figure}
-  - {id: fig_mock_min_pte, from: significance.mock_min_pte_figure}
-
-  # The four catalog variants compared: pure-mode ξ_±^B, Cℓ^BB, COSEBI B_n.
-  - {id: fig_versions_pure_eb, from: significance.pure_eb_version_comparison_figure}
-  - {id: fig_versions_cl, from: significance.cl_version_comparison_figure}
-  - {id: fig_versions_cosebis, from: significance.cosebis_version_comparison_figure}
-
-  # PTEs over every scale-cut pair, configuration and harmonic space.
-  - {id: fig_pte_heatmaps, from: significance.pte_heatmaps_figure}
-  - {id: fig_cl_pte_heatmap, from: significance.cl_pte_heatmap_figure}
-
-  # COSEBIs from harmonic bandpowers against those from ξ±.
-  - {id: fig_harmonic_config_cosebis_full, from: validation.cosebis_harmonic_figure}
-
-  # The blind-independence check behind the single-blind choice.
-  - {id: bb_covariance_blind_independence_evidence, from: validation.bb_covariance_blind_independence_evidence}
-
-  # Headline PTE table.
-  - {id: pte_table_appendix, from: significance.pte_table_appendix}
-
-  # Supporting data products cited by the report's inline macros and findings
-  # (type: data, so Studio shows them under Data rather than Results).
-  - {id: paper_claims, from: significance.paper_claims}
-  - {id: mock_min_pte_calibration, from: significance.mock_min_pte_calibration}
-  - {id: cosebis_first_mode_significance, from: significance.cosebis_first_mode_significance}
-  - {id: nu_penalty_verdicts, from: significance.nu_penalty_verdicts}
-  - {id: cosebis_harmonic_config, from: significance.cosebis_harmonic_config}
-  - {id: mock_campaign_evidence, from: validation.mock_campaign_evidence}
-
-# -----------------------------------------------------------------------------
-# Top-level decisions: the choices shared across the analysis (catalog,
-# cosmology, scale cuts, blind, pure-mode estimator, PTE conventions), which
-# sub-analyses inherit via `from: ../<id>`.
-# -----------------------------------------------------------------------------
 decisions:
 
   fiducial_catalog:
@@ -170,7 +124,6 @@ decisions:
       relaxed-flags variants are compared alongside it. All four are
       leakage-corrected
       ([leakage_correction](#decisions.leakage_correction)).
-    default: size_cut
     options:
       size_cut:
         label: "Size-cut (v1.4.6.3)"
@@ -203,18 +156,15 @@ decisions:
       depend on it, since the Gaussian B-mode covariance of a null
       signal is shape noise alone. A single blind therefore [serves
       throughout](#findings.bmode_null_tests_insensitive_to_blinding).
-    default: blind_a
     options:
       blind_a:
         label: "Blind A"
       blind_b:
         label: "Blind B"
-        excluded: true
-        excluded_reason: "The paper reports blind A; B-mode covariances are blind-independent, shown by validation.bb_covariance_blind_independence_evidence."
+        excluded: "The paper reports blind A; B-mode covariances are blind-independent, shown by validation.bb_covariance_blind_independence_evidence."
       blind_c:
         label: "Blind C"
-        excluded: true
-        excluded_reason: "The paper reports blind A; B-mode covariances are blind-independent, shown by validation.bb_covariance_blind_independence_evidence."
+        excluded: "The paper reports blind A; B-mode covariances are blind-independent, shown by validation.bb_covariance_blind_independence_evidence."
 
   integration_grid:
     label: "ξ± integration grid for B-mode filters"
@@ -229,7 +179,6 @@ decisions:
       and the
       [COSEBIs](#analyses.validation.findings.cosebis_verdicts_stable_at_1000_bins),
       where individual high modes move further.
-    default: bins_1000
     options:
       bins_1000:
         label: "1000 bins"
@@ -237,8 +186,7 @@ decisions:
           1000 logarithmic bins over θ = 0.5'–300', one TreeCorr run
           per catalog variant.
       bins_10000:
-        excluded: true
-        excluded_reason: "Used only as the convergence check in validation.integration_grid_convergence; the mock measurements and covariance exist on the 1000-bin grid."
+        excluded: "Used only as the convergence check in validation.integration_grid_convergence; the mock measurements and covariance exist on the 1000-bin grid."
         label: "10,000 bins (convergence test)"
         description: |
           Fiducial catalog only.
@@ -265,7 +213,6 @@ decisions:
       with `M` set by the grid and kernels alone. The fixed operator
       is preferred because it is accurate and, being linear, cannot
       rectify noise.
-    default: fixed_operator
     options:
       adaptive_dqags:
         label: "Adaptive dqags"
@@ -330,7 +277,6 @@ decisions:
       the measured correlation function nor the bin average of
       theory. Pair-count weighting is adopted. A transform evaluated
       pointwise does no rebinning (`none`).
-    default: npairs
     options:
       npairs:
         label: "Pair-count weighted"
@@ -376,7 +322,6 @@ decisions:
       edges. Each geometry therefore has one valid option and any
       other pairing is rejected, so this decision follows the
       integration method.
-    default: fine_grid_extent
     options:
       fine_grid_extent:
         label: "Fine-grid extent, 0.5'–300'"
@@ -414,7 +359,6 @@ decisions:
       coarser bandpowers of the
       [Cℓ null test](#analyses.catalog_processing.outputs.cl_bandpowers_reporting)
       do not resolve the higher-order oscillations.
-    default: bins_96
     options:
       bins_96:
         label: "96 √ℓ-linear bandpowers"
@@ -424,8 +368,7 @@ decisions:
         description: "Finer bins than the 96 validated on the mocks."
       bins_32:
         label: "32 √ℓ-linear bandpowers"
-        excluded: true
-        excluded_reason: "Cannot resolve W_n(ℓ) beyond n ≈ 4."
+        excluded: "Cannot resolve W_n(ℓ) beyond n ≈ 4."
 
   pte_definition:
     label: "PTE statistical convention"
@@ -440,20 +383,17 @@ decisions:
       [skew mildly low](#findings.mock_ptes_skew_low_by_ng_term),
       which calibrating [p_thr](#analyses.significance.decisions.pte_threshold) on the same
       realizations partially absorbs.
-    default: chi2_tail
     options:
       chi2_tail:
         label: "χ² tail probability"
         insights: [stebbins96_scalar_perturbations_give_no_bmodes, higher_order_lensing_bmodes_negligible]
       anderson_darling:
         label: "Anderson-Darling"
-        excluded: true
-        excluded_reason: "Paper II computes χ² tails; no Anderson–Darling null statistic or calibration is implemented."
+        excluded: "Paper II computes χ² tails; no Anderson–Darling null statistic or calibration is implemented."
         description: "Not used; harder to interpret as a calibrated tail."
       kolmogorov_smirnov:
         label: "Kolmogorov-Smirnov"
-        excluded: true
-        excluded_reason: "Paper II computes χ² tails; no Kolmogorov–Smirnov null statistic or calibration is implemented."
+        excluded: "Paper II computes χ² tails; no Kolmogorov–Smirnov null statistic or calibration is implemented."
         description: "Not used."
 
   leakage_correction:
@@ -465,7 +405,6 @@ decisions:
       and galaxy-PSF size ratio). Results are reported
       leakage-corrected, as in Papers III and IV, and the correction
       changes no pass/fail conclusion.
-    default: applied
     options:
       applied:
         label: "Applied"
@@ -492,27 +431,23 @@ decisions:
       use finer bandpowers in the same scheme, set by
       [harmonic_validation_binning](#decisions.harmonic_validation_binning)
       to resolve the W_n(ℓ) filter oscillations.
-    default: bandpowers_32_powspace
     options:
       bandpowers_32_powspace:
         label: "32 √ℓ-spaced over 8 ≤ ℓ ≤ 2048"
       bandpowers_96_powspace:
-        excluded: true
-        excluded_reason: "Used for the harmonic COSEBI transform, not the BB null test; the mock Cℓ spectra and covariance exist only at 32 bands."
+        excluded: "Used for the harmonic COSEBI transform, not the BB null test; the mock Cℓ spectra and covariance exist only at 32 bands."
         label: "96 √ℓ-spaced over 8 ≤ ℓ ≤ 2048 (COSEBI transform)"
         description: |
           Fine grid for the harmonic-space COSEBIs; not used by
           the Cℓ^BB null test.
       bandpowers_16_powspace:
-        excluded: true
-        excluded_reason: "The mock Cℓ spectra and covariance exist only at 32 bands."
+        excluded: "The mock Cℓ spectra and covariance exist only at 32 bands."
         label: "16 √ℓ-spaced"
         description: |
           Coarser bandpowers, departing from Paper IV's data
           vector.
       bandpowers_64_powspace:
-        excluded: true
-        excluded_reason: "The mock Cℓ spectra and covariance exist only at 32 bands."
+        excluded: "The mock Cℓ spectra and covariance exist only at 32 bands."
         label: "64 √ℓ-spaced"
         description: |
           Finer bandpowers, departing from Paper IV's data
@@ -529,14 +464,12 @@ decisions:
       which Wolz et al. (2025) show is unbiased against noise
       uncorrelated between sources. A Monte-Carlo estimate is
       the standard alternative for map-based pipelines.
-    default: analytic_shot_noise
     options:
       analytic_shot_noise:
         label: "Analytic shot-noise subtraction"
         insights: [wolz25_catalog_based_pseudo_cl]
       mc_noise_bias:
-        excluded: true
-        excluded_reason: "Not used: the analytic subtraction is unbiased against noise uncorrelated between sources, and no matching mock covariance exists for a Monte Carlo estimate."
+        excluded: "Not used: the analytic subtraction is unbiased against noise uncorrelated between sources, and no matching mock covariance exists for a Monte Carlo estimate."
         label: "Monte-Carlo noise-bias estimator"
         description: |
           Subtracts the mean Cℓ of ellipticity-randomised
@@ -551,15 +484,13 @@ decisions:
       uses. Its bin edges also bound the
       [scale cuts](#analyses.significance.decisions.fiducial_scale_cuts), which keep whole
       reporting bins.
-    default: bins_20
     options:
       bins_20:
         label: "20 log bins over [1', 250']"
         description: |
           The binning of the paper and of Paper III.
       bins_40:
-        excluded: true
-        excluded_reason: "The mock reporting measurements and their matched covariance exist only at 20 bins."
+        excluded: "The mock reporting measurements and their matched covariance exist only at 20 bins."
         label: "40 log bins over [1', 250']"
         description: |
           Finer reporting grid for sensitivity studies; not used
@@ -581,15 +512,13 @@ decisions:
       <https://github.com/aguinot/cosmo-numba>), a JIT implementation of
       the Schneider et al. (2022) kernels covering the boundary functions
       S_± and V_± and the integral kernels on the integration grid.
-    default: schneider22_integral_transform
     options:
       schneider22_integral_transform:
         label: "Schneider et al. 2022 integral transform"
         insights: [pure_mode_decomposition_unique_on_finite_interval, schneider22_pure_modes_direct_from_xi, guinot26_cosmo_numba_precision]
       cosebi_reconstruction:
         label: "COSEBI-coefficient reconstruction"
-        excluded: true
-        excluded_reason: "Paper II implements the direct Schneider (2022) transform; reconstructing ξ E/B from COSEBI coefficients has no implementation."
+        excluded: "Paper II implements the direct Schneider (2022) transform; reconstructing ξ E/B from COSEBI coefficients has no implementation."
         description: |
           Equivalent on a shared [θ_min, θ_max], but does not
           allow independent ξ_+ / ξ_- scale cuts.
@@ -607,7 +536,6 @@ decisions:
       [COSEBI failure signature](#findings.ccd_scale_cosebi_pattern).
       The [convergence test](#analyses.validation.outputs.integration_grid_convergence) covers every
       mode the COSEBI analysis reports, so it takes the same count.
-    default: n_max_20
     options:
       n_max_20:
         label: "20 modes"
@@ -615,8 +543,7 @@ decisions:
         description: |
           Filter roots computed at 120-digit precision.
       n_max_15:
-        excluded: true
-        excluded_reason: "The null tests and their mock calibration are defined for n ≤ 6 and n ≤ 20; there is no 15-mode test."
+        excluded: "The null tests and their mock calibration are defined for n ≤ 6 and n ≤ 20; there is no 15-mode test."
         label: "15 modes"
         description: |
           Drops the high-n modes where the full-range
@@ -625,8 +552,7 @@ decisions:
         label: "30 modes"
         description: |
           Not computed.
-        excluded: true
-        excluded_reason: |
+        excluded: |
           Beyond the n ≤ 20 used for B-mode systematics tests; adds
           noise-dominated degrees of freedom.
 
@@ -675,7 +601,6 @@ decisions:
       The data covariance is preferred whenever the suite allows it,
       since it validates the covariance the significance rests on
       rather than the code that built it.
-    default: data_covariance
     options:
       mockmatched:
         label: "Mock-matched"
@@ -700,6 +625,7 @@ decisions:
           unchanged. Held against a data-matched suite, the mock scatter
           tests them directly; held against a suite sampled differently,
           it measures that suite's noise mismatch.
+
   mock_suite:
     label: "GLASS realization suite"
     tags: [covariance_model]
@@ -716,7 +642,6 @@ decisions:
       scatter be held against the data's own covariance. A suite sampled
       differently can still validate the covariance *machinery*, run at the
       suite's noise ([reference_covariance](#decisions.reference_covariance)).
-    default: data_matched
     options:
       data_matched:
         label: "Data-matched suite"
@@ -739,20 +664,14 @@ decisions:
           51.65 M weight-effective galaxies. Seeds 1 000 000 + N.
       v1_4_6:
         label: "v1.4.6 suite"
-        excluded: true
-        excluded_reason: |
+        excluded: |
           35 078 729 galaxies per realization on a 1600.33 deg² mask
           that is not the data's footprint (the generator's default
           6.0905 arcmin⁻² on a smaller sky).
 
-# -----------------------------------------------------------------------------
-# Findings: claims derived from this analysis's own measurements. Evidence
-# anchors the reported artifacts.
-# -----------------------------------------------------------------------------
 findings:
 
   bmodes_null_at_adopted_cuts:
-    id: bmodes_null_at_adopted_cuts
     label: "B modes are consistent with zero at the adopted scale cuts"
     claim: |
       UNIONS-3500 weak-lensing B modes are consistent with zero at the
@@ -762,7 +681,21 @@ findings:
       whereas ξ_-^B and C_ℓ^BB show a broad, low-level excess with
       little scale dependence; this excess is significant in ξ_-^B on
       large scales and marginal at the fiducial cuts.
-    notes: |
+    evidence:
+      - artifact: significance.pte_table_appendix
+        quote:
+          exact: "Size_cuts,SP_v1.4.6.3_leak_corr,Fiducial,0.777,0.943,0.823,0.0193,0.0387,0.299"
+      - artifact: significance.mock_min_pte_calibration
+        quote:
+          exact: '"p_global_one_sided_count": 45'
+      - artifact: significance.pure_eb_data_vector_figure
+      - artifact: significance.mock_min_pte_figure
+      - artifact: significance.nu_penalty_verdicts
+        quote:
+          exact: "Size_cuts,SP_v1.4.6.3_leak_corr,fiducial,xim_B,7,5,16.7177,0.0193098,0.00506742,0.0142423,0,0,0"
+    scope: "Size-cut catalog; 12′–83′ in configuration space, 300 < ℓ < 1600 in harmonic space."
+
+    description: |
       Size-cut catalog at the fiducial cuts: ξ_+^B 0.82, ξ_-^B 0.019,
       ξ_tot^B 0.039, COSEBIs n ≤ 6 0.78, C_ℓ^BB 0.30. The minimum,
       0.019, passes the 0.01 threshold; in the data-matched `baseline`
@@ -775,28 +708,8 @@ findings:
       ([nu_penalty_verdicts](#outputs.nu_penalty_verdicts)), just below
       the 0.0065 (`0.007` rounded) threshold calibrated at these cuts
       in `baseline` (`0.0039` in `published`).
-    created_at: "2026-04-25T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: pte_table_appendix
-        quote:
-          exact: "Size_cuts,SP_v1.4.6.3_leak_corr,Fiducial,0.777,0.943,0.823,0.0193,0.0387,0.299"
-      - id: ev2
-        artifact: mock_min_pte_calibration
-        quote:
-          exact: '"p_global_one_sided_count": 45'
-      - id: ev3
-        artifact: fig_pure_eb_decomposition
-      - id: ev4
-        artifact: fig_mock_min_pte
-      - id: ev5
-        artifact: nu_penalty_verdicts
-        quote:
-          exact: "Size_cuts,SP_v1.4.6.3_leak_corr,fiducial,xim_B,7,5,16.7177,0.0193098,0.00506742,0.0142423,0,0,0"
-    scope: "Size-cut catalog; 12′–83′ in configuration space, 300 < ℓ < 1600 in harmonic space."
 
   ccd_scale_cosebi_pattern:
-    id: ccd_scale_cosebi_pattern
     label: "A CCD-scale COSEBI B-mode pattern, suppressed by the 12′ cut"
     claim: |
       On the full angular range, all catalog versions show an
@@ -805,7 +718,15 @@ findings:
       CFHTLenS on the same MegaCam camera. The adopted lower cut
       suppresses this pattern without discarding the angular scales
       that carry most of the cosmological signal.
-    notes: |
+    evidence:
+      - artifact: significance.cosebis_data_vector_figure
+      - artifact: significance.cosebis_first_mode_significance
+        quote:
+          exact: '"full_range_significance": 4.08998422120677'
+      - artifact: significance.pte_heatmaps_figure
+    scope: "All four ShapePipe v1.4 variants, 1′–250′ and the fiducial cuts."
+
+    description: |
       The first COSEBI mode of the size-cut catalog reaches 4.1σ on
       the full range and 0.8σ at the fiducial cuts. MegaCam's 40 CCDs
       span 6–14′ individually, and the B-mode contamination
@@ -815,20 +736,8 @@ findings:
       origin is either not leakage or leakage beyond the second-order
       model. Whether it arises from the propagation of exposure offsets
       in multi-exposure shape fitting (Paper V) remains open.
-    created_at: "2026-04-25T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: fig_cosebis_fiducial
-      - id: ev2
-        artifact: cosebis_first_mode_significance
-        quote:
-          exact: '"full_range_significance": 4.08998422120677'
-      - id: ev3
-        artifact: fig_pte_heatmaps
-    scope: "All four ShapePipe v1.4 variants, 1′–250′ and the fiducial cuts."
 
   filter_functions_set_sensitivity:
-    id: filter_functions_set_sensitivity
     label: "Filter functions, not the basis, set null-test sensitivity"
     claim: |
       C_ℓ^BB passes where COSEBIs computed from the same harmonic-space
@@ -838,19 +747,9 @@ findings:
       test in one representation therefore cannot validate another,
       and a B-mode failure in any framework warrants scrutiny across
       all of them.
-    notes: |
-      Size-cut catalog, COSEBIs n ≤ 6: PTE 0.78 (configuration) and
-      0.60 (harmonic) at the fiducial cuts, 1.4×10⁻⁵ and 1.6×10⁻⁵ on
-      the full range, while C_ℓ^BB passes at 300 < ℓ < 1600 (0.30).
-      This supports Asgari et al. (2019) and matches Jefferson et al.
-      (2025), who found tomographic bins passing pseudo-C_ℓ tests
-      failing under HybridEB.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        artifact: fig_harmonic_config_cosebis_full
-      - id: ev2
-        artifact: cosebis_harmonic_config
+      - artifact: validation.cosebis_harmonic_figure
+      - artifact: significance.cosebis_harmonic_config
         quote:
           exact: |
             size_cuts,harmonic,fiducial,0.598,4.58,6
@@ -859,8 +758,15 @@ findings:
             size_cuts,config,full_range,1.37e-05,,
     scope: "Size-cut catalog, fiducial and full-range cuts."
 
+    description: |
+      Size-cut catalog, COSEBIs n ≤ 6: PTE 0.78 (configuration) and
+      0.60 (harmonic) at the fiducial cuts, 1.4×10⁻⁵ and 1.6×10⁻⁵ on
+      the full range, while C_ℓ^BB passes at 300 < ℓ < 1600 (0.30).
+      This supports Asgari et al. (2019) and matches Jefferson et al.
+      (2025), who found tomographic bins passing pseudo-C_ℓ tests
+      failing under HybridEB.
+
   only_size_cut_catalog_passes:
-    id: only_size_cut_catalog_passes
     label: "Only the size-cut catalog passes in every representation"
     claim: |
       Of the four catalog variants, only the size-cut catalog passes
@@ -871,7 +777,20 @@ findings:
       angular, modal, and multipole representations, demanding that
       all three pass places tighter constraints than any single null
       test.
-    notes: |
+    evidence:
+      - artifact: significance.pte_table_appendix
+        quote:
+          exact: "Masked,SP_v1.4.8_leak_corr,Fiducial,0.604,0.811,0.864,0.00359,0.0401,0.434"
+      - artifact: significance.pte_table_appendix
+        quote:
+          exact: "Relaxed_flags,SP_v1.4.11.3_leak_corr,Fiducial,0.824,0.831,0.418,7.48e-05,6.68e-05,5.25e-10"
+      - artifact: significance.pte_table_appendix
+        quote:
+          exact: "Initial,SP_v1.4.5_leak_corr,Fiducial,0.938,0.611,0.526,0.00119,0.00138,0.00309"
+      - artifact: significance.pure_eb_version_comparison_figure
+    scope: "Four ShapePipe v1.4 leakage-corrected variants at the fiducial cuts."
+
+    description: |
       Fiducial-cut failures (PTE < 0.01): initial ξ_-^B 0.0012,
       ξ_tot^B 0.0014, C_ℓ^BB 0.0031; masked ξ_-^B 0.0036; relaxed
       flags ξ_-^B 7.5×10⁻⁵, ξ_tot^B 6.7×10⁻⁵, C_ℓ^BB 5.3×10⁻¹⁰. Why
@@ -880,26 +799,8 @@ findings:
       stars may raise the significance of contamination elsewhere. The
       relaxed-flags catalog also raises the total ξ_+ beyond 16′,
       suggesting the admitted objects affect the signal itself.
-    created_at: "2026-04-25T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: pte_table_appendix
-        quote:
-          exact: "Masked,SP_v1.4.8_leak_corr,Fiducial,0.604,0.811,0.864,0.00359,0.0401,0.434"
-      - id: ev2
-        artifact: pte_table_appendix
-        quote:
-          exact: "Relaxed_flags,SP_v1.4.11.3_leak_corr,Fiducial,0.824,0.831,0.418,7.48e-05,6.68e-05,5.25e-10"
-      - id: ev3
-        artifact: pte_table_appendix
-        quote:
-          exact: "Initial,SP_v1.4.5_leak_corr,Fiducial,0.938,0.611,0.526,0.00119,0.00138,0.00309"
-      - id: ev4
-        artifact: fig_versions_pure_eb
-    scope: "Four ShapePipe v1.4 leakage-corrected variants at the fiducial cuts."
 
   bmode_null_tests_insensitive_to_blinding:
-    id: bmode_null_tests_insensitive_to_blinding
     label: "The B-mode null tests are insensitive to the blinding"
     claim: |
       The n(z) does not enter the B-mode data vectors, and its effect on
@@ -910,14 +811,11 @@ findings:
       range, the residual coming from E-to-B leakage from the mask. A
       single variant is therefore used throughout
       ([fiducial_blind](#decisions.fiducial_blind)).
-    created_at: "2026-11-07T00:00:00Z"
     evidence:
-      - id: ev1
-        artifact: bb_covariance_blind_independence_evidence
+      - artifact: validation.bb_covariance_blind_independence_evidence
     scope: "Covariances of the three n(z) variants, at the catalog the check selects."
 
   mock_ptes_skew_low_by_ng_term:
-    id: mock_ptes_skew_low_by_ng_term
     label: "Configuration-space PTEs skew mildly low; C_ℓ^BB PTEs are uniform"
     claim: |
       On the clean realizations the C_ℓ^BB PTEs are uniform, while the
@@ -926,7 +824,43 @@ findings:
       by the inverse square of their ratio. Calibrating the passing
       threshold p_thr on the same realizations partially absorbs this
       skew.
-    notes: |
+    evidence:
+      - artifact: validation.glass_mocks.mock_campaign_evidence
+        quote:
+          exact: '"chi2_mean": 8.328292447802596'
+      - artifact: validation.glass_mocks.mock_campaign_evidence
+        quote:
+          exact: '"chi2_mean": 16.396916247026443'
+      - artifact: significance.mock_min_pte_calibration
+        quote:
+          exact: '"threshold_one_sided": 0.00650753508226542'
+      - artifact: validation.glass_mocks.mock_validation_figure
+      - artifact: significance.mock_min_pte_figure
+    scope: "Data-matched `baseline` suite against data covariances (and `published` v1.4.6.3_v2 suite against mock-matched covariances), adopted scale cuts, adopted estimators."
+
+# -----------------------------------------------------------------------------
+# Prior insights: quote evidence from the literature. Covers the three
+# estimator families' foundational methods papers (Schneider 2022 for pure-mode
+# ξ_±, Schneider/Eifler/Krause 2010 for COSEBIs, Wolz/Alonso/Nicola 2025 for
+# catalog-based pseudo-Cℓ, with Becker/Rozo 2016 as a related estimator),
+# Hartlap 2007 for the sample-covariance bias correction, Asgari 2019a for
+# the repeating-additive B-mode signature, and Planck 2020 for the fiducial
+# cosmology. The 1000-bin integration-grid choice is supported by
+# its own 10,000-bin convergence check and does not carry a prior
+# insight.
+#
+# A second group covers the accuracy of the analytic pseudo-Cℓ Gaussian
+# covariance that the harmonic-space B-mode null test relies on: Efstathiou
+# 2004 for the narrow-kernel assumption itself, García-García 2019 for the
+# NKA's failure on B-mode spectra and at ℓ ≲ 50, Nicola 2021 for the improved
+# NKA (the estimator actually used) and its residual low-ℓ and E/B-mixing
+# errors, Alonso 2019 for why an unpurified Cℓ^BB variance is dominated by
+# leaked E modes, and Wolz 2026 for the catalog-based iNKA's ℓ ≳ 10
+# B-mode validity floor. Together these motivate validating the covariance on
+# the GLASS mocks; none of them predicts the size of the effect for a footprint
+# as small and fragmented as UNIONS.
+# -----------------------------------------------------------------------------
+    description: |
       In the data-matched `baseline` suite (350 realizations held
       directly against the data covariances,
       [mock_campaign_evidence](#outputs.mock_campaign_evidence)),
@@ -954,51 +888,9 @@ findings:
       one-sided; 70, 20.0%, two-sided; 50/350, 14.3%, in `published`);
       the 5% threshold is 0.0065 one-sided (68% interval 0.0043–0.0095)
       and 0.0038 two-sided.
-    created_at: "2026-08-31T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: mock_campaign_evidence
-        quote:
-          exact: '"chi2_mean": 8.328292447802596'
-      - id: ev2
-        artifact: mock_campaign_evidence
-        quote:
-          exact: '"chi2_mean": 16.396916247026443'
-      - id: ev3
-        artifact: mock_min_pte_calibration
-        quote:
-          exact: '"threshold_one_sided": 0.00650753508226542'
-      - id: ev4
-        artifact: fig_mock_validation
-      - id: ev5
-        artifact: fig_mock_min_pte
-    scope: "Data-matched `baseline` suite against data covariances (and `published` v1.4.6.3_v2 suite against mock-matched covariances), adopted scale cuts, adopted estimators."
 
-# -----------------------------------------------------------------------------
-# Prior insights: quote evidence from the literature. Covers the three
-# estimator families' foundational methods papers (Schneider 2022 for pure-mode
-# ξ_±, Schneider/Eifler/Krause 2010 for COSEBIs, Wolz/Alonso/Nicola 2025 for
-# catalog-based pseudo-Cℓ, with Becker/Rozo 2016 as a related estimator),
-# Hartlap 2007 for the sample-covariance bias correction, Asgari 2019a for
-# the repeating-additive B-mode signature, and Planck 2020 for the fiducial
-# cosmology. The 1000-bin integration-grid choice is supported by
-# its own 10,000-bin convergence check and does not carry a prior
-# insight.
-#
-# A second group covers the accuracy of the analytic pseudo-Cℓ Gaussian
-# covariance that the harmonic-space B-mode null test relies on: Efstathiou
-# 2004 for the narrow-kernel assumption itself, García-García 2019 for the
-# NKA's failure on B-mode spectra and at ℓ ≲ 50, Nicola 2021 for the improved
-# NKA (the estimator actually used) and its residual low-ℓ and E/B-mixing
-# errors, Alonso 2019 for why an unpurified Cℓ^BB variance is dominated by
-# leaked E modes, and Wolz 2026 for the catalog-based iNKA's ℓ ≳ 10
-# B-mode validity floor. Together these motivate validating the covariance on
-# the GLASS mocks; none of them predicts the size of the effect for a footprint
-# as small and fragmented as UNIONS.
-# -----------------------------------------------------------------------------
 prior_insights:
   asgari19a_cosebis_nmax20_for_systematics:
-    id: asgari19a_cosebis_nmax20_for_systematics
     label: "Twenty COSEBI modes cover cosmology and systematics (Asgari et al. 2019)"
     claim: |
       COSEBI E-mode predictions vanish beyond the first ~7 modes, so
@@ -1006,32 +898,27 @@ prior_insights:
       signals need not follow that behaviour and can be significant
       at large n. Truncating at n = 20 covers both the cosmological
       and the systematic-diagnostic range.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361/201834379"
+      - doi: "10.1051/0004-6361/201834379"
         quote:
           exact: "Therefore, we do not expect to gain any cosmological information from these modes."
         location:
-          page: 7
-      - id: ev2
-        doi: "10.1051/0004-6361/201834379"
+          value: page=7
+      - doi: "10.1051/0004-6361/201834379"
         quote:
           exact: "On the other hand the signal from systematic effects does not necessarily follow the same behaviour."
         location:
-          page: 7
-      - id: ev3
-        doi: "10.1051/0004-6361/201834379"
+          value: page=7
+      - doi: "10.1051/0004-6361/201834379"
         quote:
           exact: "which encompasses modes that are important for both cosmological and systematic analyses."
         location:
-          page: 7
+          value: page=7
     scope: |
       COSEBI B-mode analysis of KiDS-450, DES-SV and CFHTLenS
       (Asgari et al. 2019a, §4); same n_max = 20 as Paper II.
 
   schneider22_pure_modes_direct_from_xi:
-    id: schneider22_pure_modes_direct_from_xi
     label: "Pure modes come straight from ξ± (Schneider et al. 2022)"
     claim: |
       Pure-mode correlation functions and COSEBIs carry the same
@@ -1039,24 +926,20 @@ prior_insights:
       ξ_± without the (infinite) COSEBI set; in practice the
       equivalence is only approximate, because of the finite number
       of COSEBI modes and the finite ξ_± binning.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361/202142479"
+      - doi: "10.1051/0004-6361/202142479"
         quote:
           exact: "However, as we show here, they can also be obtained without first calculating the (infinite) set of COSEBIs."
         location:
-          page: 6
-      - id: ev2
-        doi: "10.1051/0004-6361/202142479"
+          value: page=6
+      - doi: "10.1051/0004-6361/202142479"
         quote:
           exact: "In practice, this exact equivalence will apply only approximately, due to the finite number of COSEBI modes and the finite binning of the correlation functions"
         location:
-          page: 6
+          value: page=6
     scope: "Schneider et al. 2022, A&A 664, A77 — §3.3–3.4."
 
   guinot26_cosmo_numba_precision:
-    id: guinot26_cosmo_numba_precision
     label: "cosmo-numba computes COSEBIs and pure modes at the needed precision (Guinot et al. 2026)"
     claim: |
       `cosmo-numba` computes COSEBIs, whose weight functions need
@@ -1064,24 +947,20 @@ prior_insights:
       precision it reproduces the original implementation exactly),
       and the Schneider et al. 2022 pure-mode correlation functions,
       which are less numerically demanding but need a fast implementation.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.2603.18419"
+      - doi: "10.48550/arXiv.2603.18419"
         quote:
           exact: "We can see that classic float64 precision would not be sufficient, and with a precision of 80 our code exactly recovers the results from the original implementation."
         location:
-          page: 3
-      - id: ev2
-        doi: "10.48550/arXiv.2603.18419"
+          value: page=3
+      - doi: "10.48550/arXiv.2603.18419"
         quote:
           exact: "Those integrals are less numerically challenging than the COSEBIs, but having a fast computation is necessary for their integration in an inference pipeline."
         location:
-          page: 2
+          value: page=2
     scope: "Guinot et al. 2026, arXiv 2603.18419 — software paper by a Paper II co-author."
 
   hartlap07_correction:
-    id: hartlap07_correction
     label: "Inverted sample covariances need the Hartlap factor (Hartlap et al. 2007)"
     claim: |
       The inverse of a covariance estimated from N independent
@@ -1089,10 +968,8 @@ prior_insights:
       factor (N - p - 2) / (N - 1) removes the bias. An
       analytic covariance has no sampling noise and needs no
       correction.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361:20066170"
+      - doi: "10.1051/0004-6361:20066170"
         quote:
           exact: |
             We find that the inverse of the maximum-likelihood
@@ -1105,21 +982,18 @@ prior_insights:
           prefix: "Methods. We perform Monte-Carlo simulations to investigate the behaviour of estimators for the inverse covariance matrix"
           suffix: "We report on a method to remove this bias for the idealised case of Gaussian errors and statistically independent data vectors."
         location:
-          page: 1
+          value: page=1
     scope: "Sample covariances of Gaussian data (Hartlap et al. 2007, Eq. 17)"
 
   pure_mode_decomposition_unique_on_finite_interval:
-    id: pure_mode_decomposition_unique_on_finite_interval
     label: "ξ± on a finite interval split uniquely into pure modes"
     claim: |
       Measured ξ_±(θ) on a finite interval [θ_min, θ_max]
       decompose uniquely into pure-mode functions, ξ_+ = ξ_+^E +
       ξ_+^B + ξ_+^amb and ξ_- = ξ_-^E − ξ_-^B + ξ_-^amb. This is the
       basis of the configuration-space pure-mode null test.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361/202142479"
+      - doi: "10.1051/0004-6361/202142479"
         quote:
           exact: |
             we derive explicit equations for the pure-mode
@@ -1133,31 +1007,27 @@ prior_insights:
           prefix: "ambiguous modes that cannot uniquely be assigned to either E- or B-mode shear. In this paper"
           suffix: "The derivation is obtained by defining a new set of Complete Orthogonal Sets of E and B mode-separating Integrals (COSEBIs)"
         location:
-          page: 1
+          value: page=1
     scope: "Shear correlation functions on a finite interval (Schneider et al. 2022, A&A 664, A77)"
 
   repeating_additive_bias_signature:
-    id: repeating_additive_bias_signature
     label: "A CCD-scale additive pattern leaves oscillating COSEBI B modes"
     claim: |
       A repeating additive shear pattern fixed in instrument
       coordinates (CCD scale) produces an oscillatory COSEBI B-mode
       signature, with E- and B-mode responses that differ strongly,
       unlike PSF leakage or random PSF residuals.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361/201834379"
+      - doi: "10.1051/0004-6361/201834379"
         quote:
           exact: "As we have seen from our repeating additive bias systematic, where the E and B mode behaviour is very different, it will be crucial to look"
           prefix: "it is not sufficient to correct data by simply subtracting the B-modes from the E-modes."
           suffix: "at both a COSEBIs and CCOSEBIs analysis and return to correct the input catalogues"
         location:
-          page: 22
+          value: page=22
     scope: "KiDS-450, DES-SV and CFHTLenS B modes with COSEBIs (Asgari et al. 2019a, A&A 624, A134)"
 
   cosebis_complete_eb_separation:
-    id: cosebis_complete_eb_separation
     label: "COSEBIs separate E and B completely on a finite interval"
     claim: |
       COSEBIs give a complete E/B decomposition of ξ_±(θ) on a
@@ -1165,10 +1035,8 @@ prior_insights:
       (linear) or in ln θ (logarithmic). The logarithmic basis
       needs far fewer modes: on [1', 400'] it reaches the (Ω_m, σ_8)
       information limit in ≈5 modes versus ≈25 linear ones.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361/201014235"
+      - doi: "10.1051/0004-6361/201014235"
         quote:
           exact: |
             Here we aim at a complete E-/B-mode decomposition of
@@ -1182,9 +1050,8 @@ prior_insights:
           prefix: "several statistics have been defined before."
           suffix: "Considering the likelihood in cosmological parameter space, constructed from the COSEBIs, we study their information content."
         location:
-          page: 1
-      - id: ev2
-        doi: "10.1051/0004-6361/201014235"
+          value: page=1
+      - doi: "10.1051/0004-6361/201014235"
         quote:
           exact: |
             For example, for ξ_± on the interval 1' ≤ θ ≤ 400',
@@ -1194,14 +1061,13 @@ prior_insights:
           prefix: "We show that this limit is reached the earlier (i.e., for a smaller number of modes considered) the narrower the angular range is over which ξ_± are measured, and it is reached much earlier for logarithmic weight functions."
           suffix: "The COSEBIs form a natural discrete set of quantities, which we suggest as method of choice in future cosmic shear likelihood analyses."
         location:
-          page: 1
+          value: page=1
     scope: "Cosmic-shear ξ_± on a finite interval (Schneider, Eifler & Krause 2010, A&A 520, A116)"
-    notes: |
+    description: |
       Underwrites the logarithmic basis of the
       [COSEBI data vector](#analyses.catalog_processing.outputs.cosebis_modes_data).
 
   hybrideb_filter_optimisation_alternative:
-    id: hybrideb_filter_optimisation_alternative
     label: "HybridEB band powers are another linear E/B filter of ξ±"
     claim: |
       The HybridEB estimator separates E and B modes into Fourier
@@ -1210,10 +1076,8 @@ prior_insights:
       COSEBIs it is a linear functional of ξ_± that projects out the
       ambiguous modes, but it optimises filter compactness in ℓ
       rather than θ.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1093/mnras/stv3018"
+      - doi: "10.1093/mnras/stv3018"
         quote:
           exact: |
             We introduce new Fourier band-power estimators for
@@ -1221,9 +1085,8 @@ prior_insights:
           prefix: "ABSTRACT"
           suffix: "We consider both the case where one performs E/B-mode separation and the case where one does not."
         location:
-          page: 1
-      - id: ev2
-        doi: "10.1093/mnras/stv3018"
+          value: page=1
+      - doi: "10.1093/mnras/stv3018"
         quote:
           exact: |
             ambiguous modes which cannot uniquely be classified
@@ -1231,15 +1094,14 @@ prior_insights:
           prefix: "Project out, as vectors, the quantities F_+a and F_+b from F_+. Note that these vectors correspond to"
           suffix: "We denote the component of F_+ orthogonal to the ambiguous modes as F̃_+."
         location:
-          page: 2
+          value: page=2
     scope: "Becker & Rozo 2016, MNRAS 457, 304, abstract and §2"
-    notes: |
+    description: |
       In the Jefferson et al. 2025 reanalysis HybridEB finds B-mode
       failures in specific tomographic bins of DES-Y3 and HSC-Y3 not
       seen with the estimators originally used.
 
   wolz25_catalog_based_pseudo_cl:
-    id: wolz25_catalog_based_pseudo_cl
     label: "Catalog-based pseudo-Cℓ avoids pixelisation (Wolz et al. 2025)"
     claim: |
       Catalog-based pseudo-Cℓ evaluates spherical-harmonic
@@ -1247,10 +1109,8 @@ prior_insights:
       subtraction of the discrete mask's shot noise. The estimator
       is immune to pixelization and aliasing and unbiased against
       noise uncorrelated between sources.
-    created_at: "2026-04-25T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1088/1475-7516/2025/01/028"
+      - doi: "10.1088/1475-7516/2025/01/028"
         quote:
           exact: |
             We present a formalism to extract the angular
@@ -1262,9 +1122,8 @@ prior_insights:
           prefix: "Abstract."
           suffix: "A key complication in this case is the need to handle the shot noise component of the associated discrete angular mask"
         location:
-          page: 1
-      - id: ev2
-        doi: "10.1088/1475-7516/2025/01/028"
+          value: page=1
+      - doi: "10.1088/1475-7516/2025/01/028"
         quote:
           exact: |
             The resulting estimator is immune to small-scale
@@ -1275,16 +1134,15 @@ prior_insights:
           prefix: "We show that this problem can be solved easily by estimating this contribution analytically and subtracting it."
           suffix: "We demonstrate the validity of the method in the context of cosmic shear datasets"
         location:
-          page: 1
+          value: page=1
     scope: "Fields sampled at catalog positions (Wolz, Alonso & Nicola 2025, JCAP 01, 028)"
-    notes: |
+    description: |
       The basis of the [harmonic-space measurement](#analyses.catalog_processing.outputs.cl_bandpowers_reporting)'s
       Cℓ^EB / Cℓ^BB bandpowers and their shot-noise correction,
       following Paper IV's implementation (spin-2 transforms via
       `ducc`, NaMaster mode-coupling decoupling).
 
   efstathiou04_nka_narrow_window_condition:
-    id: efstathiou04_nka_narrow_window_condition
     label: "The narrow-kernel covariance needs narrow mask windows (Efstathiou 2004)"
     claim: |
       The analytic pseudo-Cℓ covariance behind the narrow-kernel
@@ -1292,47 +1150,41 @@ prior_insights:
       scale over which C_ℓ varies; where that fails, as for a small,
       fragmented footprint at low ℓ, the covariance carries no
       accuracy guarantee.
-    created_at: "2026-09-13T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.astro-ph/0307515"
+      - doi: "10.48550/arXiv.astro-ph/0307515"
         quote:
           exact: "derived under the assumption that the window functions are narrow compared to variations in"
         location:
-          page: 18
+          value: page=18
     scope: "Deconvolved pseudo-Cℓ covariance with noise (Efstathiou 2004, MNRAS 349, 603)"
-    notes: |
+    description: |
       The origin of the approximation NaMaster's
       `gaussian_covariance` implements.
 
   alonso19_unpurified_bb_variance_dominated_by_leaked_e:
-    id: alonso19_unpurified_bb_variance_dominated_by_leaked_e
     label: "Leaked E modes dominate unpurified Cℓ^BB variance (Alonso et al. 2019)"
     claim: |
       Without map-level E/B purification, the variance of the
       pseudo-Cℓ BB estimator is dominated by the variance of
       mask-leaked E modes, making that term the dominant and most
       fragile part of an unpurified Cℓ^BB error budget at low ℓ.
-    created_at: "2026-09-13T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1093/mnras/stz093"
+      - doi: "10.1093/mnras/stz093"
         quote:
           exact: "produces a sub-optimal estimator in which the variance in the"
           prefix: "removing the leakage at the power spectrum level"
           suffix: "power spectrum is dominated by the variance of the leaked"
         location:
-          page: 6
-      - id: ev2
-        doi: "10.1093/mnras/stz093"
+          value: page=6
+      - doi: "10.1093/mnras/stz093"
         quote:
           exact: "very significant gains can be obtained for the"
           prefix: "the improvement is only mild for the"
           suffix: "power spectrum, reducing uncertainties by up to a factor of"
         location:
-          page: 17
+          value: page=17
     scope: "Unpurified pseudo-Cℓ (Alonso, Sanchez & Slosar 2019, MNRAS 484, 4127, §2.4, §4.4.2)"
-    notes: |
+    description: |
       In NaMaster's CMB validation, purification cuts the large-scale
       BB uncertainties by up to ~10× with essentially no gain for EE.
       That factor is for a CMB-like mask and spectrum, not
@@ -1340,7 +1192,6 @@ prior_insights:
       scale dependence. The Cℓ^BB here is unpurified.
 
   gg19_nka_bb_covariance_unreliable:
-    id: gg19_nka_bb_covariance_unreliable
     label: "The narrow-kernel covariance fails for B-mode spectra (García-García et al. 2019)"
     claim: |
       The narrow-kernel approximation mis-describes the pseudo-Cℓ
@@ -1349,34 +1200,30 @@ prior_insights:
       (especially at ℓ ≲ 200), mis-modelling that leakage
       mis-estimates σ(C_ℓ^BB) directly. The authors conclude it
       cannot reliably estimate B-mode power-spectrum uncertainties.
-    created_at: "2026-09-13T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1088/1475-7516/2019/11/043"
+      - doi: "10.1088/1475-7516/2019/11/043"
         quote:
           exact: "on the covariance matrix elements, with the analyticial prediction underestimating the error bars overall"
           prefix: "In this case we find significant differences, at the level of"
           suffix: "This is expected and can be understood as follows: the presence of a sky mask mixes"
         location:
-          page: 17
-      - id: ev2
-        doi: "10.1088/1475-7516/2019/11/043"
+          value: page=17
+      - doi: "10.1088/1475-7516/2019/11/043"
         quote:
           exact: "the leaked modes contribute to the variance. This is particularly significant for power spectra involving"
           prefix: "Although this mixing can be accounted for at the level of the power spectrum through the pseudo-"
           suffix: "modes, since the"
         location:
-          page: 17
-      - id: ev3
-        doi: "10.1088/1475-7516/2019/11/043"
+          value: page=17
+      - doi: "10.1088/1475-7516/2019/11/043"
         quote:
           exact: "modes differs significantly from the true sample covariance, and, therefore, this approach cannot be used to reliably estimate the uncertainties of"
           prefix: "Due to the imperfect treatment of the"
           suffix: "-mode power spectra."
         location:
-          page: 25
+          value: page=25
     scope: "Standard NKA on an LSST-like footprint (García-García, Alonso & Bellini 2019, JCAP 11, 043, §4.2, §5)"
-    notes: |
+    description: |
       On 20,000 Gaussian simulations with uncoupled input spectra
       and no purification, the standard NKA errs by 30–50% on BB
       covariance elements, underpredicting the uncertainties. That
@@ -1385,46 +1232,40 @@ prior_insights:
       [nicola21_inka_lowest_bandpower_overestimate](#prior_insights.nicola21_inka_lowest_bandpower_overestimate)).
 
   gg19_nka_inaccurate_at_largest_scales:
-    id: gg19_nka_inaccurate_at_largest_scales
     label: "The narrow-kernel covariance fails below ℓ ≈ 50 (García-García et al. 2019)"
     claim: |
       The NKA pseudo-Cℓ covariance is also inaccurate on the
       largest scales (ℓ ≲ 50), where the recommended remedy is fast
       low-resolution Gaussian simulations or the exact O(ℓ_max^6)
       calculation.
-    created_at: "2026-09-13T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1088/1475-7516/2019/11/043"
+      - doi: "10.1088/1475-7516/2019/11/043"
         quote:
           exact: "we find that the NKA estimator yields inaccurate estimates of the power spectrum uncertainties on the largest scales"
           prefix: "-mode power spectra. Likewise,"
           suffix: "Although these modes carry a substantially smaller statistical weight"
         location:
-          page: 25
-      - id: ev2
-        doi: "10.1088/1475-7516/2019/11/043"
+          value: page=25
+      - doi: "10.1088/1475-7516/2019/11/043"
         quote:
           exact: "they can be easily computed making use of fast low-resolution simulations or exactly following Refs."
           prefix: "if more accurate covariances are needed on these large scales,"
         location:
-          page: 23
-      - id: ev3
-        doi: "10.1088/1475-7516/2019/11/043"
+          value: page=23
+      - doi: "10.1088/1475-7516/2019/11/043"
         quote:
           exact: "a more sophisticated approach would be needed in order to obtain a precise estimate of the uncertainties for components involving"
           prefix: "with high accuracy,"
           suffix: "-modes. This is not a major concern, since"
         location:
-          page: 18
+          value: page=18
     scope: "LSST-like mask (García-García, Alonso & Bellini 2019, JCAP 11, 043, §4.2, §5)"
-    notes: |
+    description: |
       The ℓ ≲ 50 threshold is for their mask, with no scaling given
       for f_sky or mask complexity; for UNIONS it transfers only as
       the expectation of a low-ℓ failure, not as a number.
 
   nicola21_inka_lowest_bandpower_overestimate:
-    id: nicola21_inka_lowest_bandpower_overestimate
     label: "The improved NKA overestimates the lowest bandpower (Nicola et al. 2021)"
     claim: |
       The improved NKA (iNKA), which uses mode-coupled input
@@ -1435,44 +1276,38 @@ prior_insights:
       weight map. The authors expect the NKA to break down for
       complicated weight maps and recommend fast low-resolution
       Gaussian simulations at large scales.
-    created_at: "2026-09-13T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.2010.09717"
+      - doi: "10.48550/arXiv.2010.09717"
         quote:
           exact: "we find that the analytical uncertainties are always overestimated for the lowest bandpower"
           prefix: "improves the agreement with the simulated covariance on large, signal-dominated scales. Nevertheless,"
         location:
-          page: 21
-      - id: ev2
-        doi: "10.48550/arXiv.2010.09717"
+          value: page=21
+      - doi: "10.48550/arXiv.2010.09717"
         quote:
           exact: "This is due to the specific form of the NKA for spin-2 fields, which neglects the spatial derivatives of the weight map"
           prefix: "we find the largest differences between analytic and simulated covariance for the case of the"
         location:
-          page: 21
-      - id: ev3
-        doi: "10.48550/arXiv.2010.09717"
+          value: page=21
+      - doi: "10.48550/arXiv.2010.09717"
         quote:
           exact: "the standard NKA over-estimates the signal contribution to the covariance by more than a factor of 2"
           suffix: "The improved NKA on the other hand recovers the power spectrum uncertainties obtained from the simulations to within"
         location:
-          page: 23
-      - id: ev4
-        doi: "10.48550/arXiv.2010.09717"
+          value: page=23
+      - doi: "10.48550/arXiv.2010.09717"
         quote:
           exact: "The NKA is likely to break down for sufficiently complicated weight maps where the coupling coefficients"
         location:
-          page: 12
-      - id: ev5
-        doi: "10.48550/arXiv.2010.09717"
+          value: page=12
+      - doi: "10.48550/arXiv.2010.09717"
         quote:
           exact: "these problems could potentially be overcome by using fast, low-resolution Gaussian simulations to estimate covariances at large angular scales, while using analytic estimates in the small-scale regime"
           prefix: "As the inaccuracies shown in Figures"
         location:
-          page: 22
+          value: page=22
     scope: "HSC and DES Y1 footprints (Nicola et al. 2021, JCAP 03, 067, §2.3.3, §4.2.2)"
-    notes: |
+    description: |
       iNKA recovers the signal covariance to ~10% where the standard
       NKA overestimates it by more than 2× (noiseless HSC-like
       simulations). The lowest-bandpower overestimate is reported
@@ -1483,7 +1318,6 @@ prior_insights:
       size of a low-ℓ BB overestimate.
 
   namaster26_catalog_inka_bb_low_ell_limit:
-    id: namaster26_catalog_inka_bb_low_ell_limit
     label: "Catalog iNKA holds for B modes only above ℓ ≈ 10 (Wolz et al. 2026)"
     claim: |
       For catalog-based pseudo-Cℓ, the estimator family of the
@@ -1492,23 +1326,20 @@ prior_insights:
       for B modes, the kind of low-ℓ B-mode failure the UNIONS mocks
       show below ℓ ≈ 100. The authors note the NKA may hold less well
       for sparse masks.
-    created_at: "2026-09-13T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.2607.14843"
+      - doi: "10.48550/arXiv.2607.14843"
         quote:
           exact: "We find that the analytical covariance accurately describes the sample covariance on all scales for"
           suffix: "-modes and on scales"
         location:
-          page: 13
-      - id: ev2
-        doi: "10.48550/arXiv.2607.14843"
+          value: page=13
+      - doi: "10.48550/arXiv.2607.14843"
         quote:
           exact: "The Narrow Kernel Approximation, which may hold less well for very sparse masks"
         location:
-          page: 10
+          value: page=10
     scope: "DES-Y3-like 4000 deg² footprint (Wolz et al. 2026, arXiv 2607.14843, §4.1–4.2)"
-    notes: |
+    description: |
       DES Y3 bin 3, ~2.5e7 sources (f_sky ≈ 0.1), Gaussian shear
       with and without shape noise, bandpowers to ℓ_max = 10,000.
       The paper does not say how the ℓ ≳ 10 floor moves with f_sky
@@ -1516,7 +1347,6 @@ prior_insights:
       error below it.
 
   stebbins96_scalar_perturbations_give_no_bmodes:
-    id: stebbins96_scalar_perturbations_give_no_bmodes
     label: "Density perturbations make no B modes (Stebbins 1996)"
     claim: |
       In the weak-lensing limit, scalar (density) perturbations
@@ -1525,24 +1355,20 @@ prior_insights:
       are expected to be very small, so no significant B-mode shear
       is expected from lensing. This is the premise of testing the
       measured B modes against zero.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.astro-ph/9609149"
+      - doi: "10.48550/arXiv.astro-ph/9609149"
         quote:
           exact: "Nevertheless it is true that 3-d scalar perturbations will only produce 2-d scalar shear, at least in the weak lensing limit."
         location:
-          page: 3
-      - id: ev2
-        doi: "10.48550/arXiv.astro-ph/9609149"
+          value: page=3
+      - doi: "10.48550/arXiv.astro-ph/9609149"
         quote:
           exact: "Thus we really do not expect there to be any significant pseudo-scalar shear."
         location:
-          page: 3
+          value: page=3
     scope: "Weak-lensing limit (Stebbins 1996, astro-ph/9609149, §2)"
 
   higher_order_lensing_bmodes_negligible:
-    id: higher_order_lensing_bmodes_negligible
     label: "Higher-order lensing B modes are negligible"
     claim: |
       Lensing B modes beyond first order (Born corrections,
@@ -1551,33 +1377,28 @@ prior_insights:
       clustering term is very small above a few arcminutes. At the
       scales tested here a detected B mode points to systematics, so
       the null model C^BB = 0 needs no theory template.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.astro-ph/0202411"
+      - doi: "10.48550/arXiv.astro-ph/0202411"
         quote:
           exact: "We show all these corrections are at least two orders of magnitude below the convergence or E-mode power and hence relevant only to future ultra high precision measurements."
         location:
-          page: 1
-      - id: ev2
-        doi: "10.48550/arXiv.astro-ph/0202411"
+          value: page=1
+      - doi: "10.48550/arXiv.astro-ph/0202411"
         quote:
           exact: "validate the use of current large scale structure weak lensing predictions for cosmological studies and future use of B-modes as a monitor of systematic effects."
         location:
-          page: 1
-      - id: ev3
-        doi: "10.48550/arXiv.astro-ph/0112441"
+          value: page=1
+      - doi: "10.48550/arXiv.astro-ph/0112441"
         quote:
           exact: "the resulting B-mode is very small on angular scales larger than a few arcminutes, but its relative contribution rises quickly towards smaller angular scales"
         location:
-          page: 1
+          value: page=1
     scope: "Lensing-induced B modes (Cooray & Hu 2002; Schneider, van Waerbeke & Mellier 2002)"
-    notes: |
+    description: |
       Intrinsic alignments (Crittenden et al. 2002) are a further
       B-mode source not bounded by these papers.
 
   guerrini25_psf_errors_contaminate_xi:
-    id: guerrini25_psf_errors_contaminate_xi
     label: "PSF errors leak into ξ± on UNIONS (Guerrini et al. 2025)"
     claim: |
       PSF-model errors add systematics to the shear two-point
@@ -1585,28 +1406,24 @@ prior_insights:
       correlations with a semi-analytic covariance quantify that
       leakage on UNIONS data, and frame the assessment of the
       catalogs' PSF-leakage correction.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.1051/0004-6361/202453512"
+      - doi: "10.1051/0004-6361/202453512"
         quote:
           exact: "The latter can be a source of systematics that affect the shear two-point correlation function."
           prefix: "precise measurements of galaxy shapes and therefore an accurate knowledge of the PSF model."
         location:
-          page: 1
-      - id: ev2
-        doi: "10.1051/0004-6361/202453512"
+          value: page=1
+      - doi: "10.1051/0004-6361/202453512"
         quote:
           exact: "They provide fast and accurate diagnostics on PSF systematics that are crucial to understand in the context of cosmic shear studies."
         location:
-          page: 1
+          value: page=1
     scope: "PSF systematics in UNIONS (Guerrini et al. 2025, A&A)"
-    notes: |
+    description: |
       The correction itself is Paper I's; Guerrini et al. supply the
       diagnostic.
 
   tessore23_glass_lognormal_mocks:
-    id: tessore23_glass_lognormal_mocks
     label: "GLASS lognormal light cones reproduce two-point statistics (Tessore et al. 2023)"
     claim: |
       GLASS builds a light cone of matter and weak-lensing fields as
@@ -1616,39 +1433,115 @@ prior_insights:
       per-cent level. Its realizations are therefore an adequate
       systematics-free reference for B-mode estimator and covariance
       validation, but carry only lognormal non-Gaussianity.
-    created_at: "2026-10-31T00:00:00Z"
     evidence:
-      - id: ev1
-        doi: "10.48550/arXiv.2302.01942"
+      - doi: "10.48550/arXiv.2302.01942"
         quote:
           exact: "also introduces a new technique to generate transformations of Gaussian random fields (including lognormal) to essentially arbitrary precision"
         location:
-          page: 1
-      - id: ev2
-        doi: "10.48550/arXiv.2302.01942"
+          value: page=1
+      - doi: "10.48550/arXiv.2302.01942"
         quote:
           exact: "readily produces simulated data sets with per cent-level accurate two-point statistics of galaxy clustering and weak lensing"
         location:
-          page: 1
+          value: page=1
     scope: "Tessore et al. 2023, OJAp 6, 11 (abstract); the UNIONS suite itself is Paper III's."
 
 # -----------------------------------------------------------------------------
 # Sub-analyses, each in analyses/<id>/astra.yaml, inheriting shared inputs and
 # decisions via `from: ../<root_id>`.
 # -----------------------------------------------------------------------------
+
 analyses:
 
   significance:
-    path: ./analyses/significance
+    path: analyses/significance
 
   validation:
-    path: ./analyses/validation
+    path: analyses/validation
 
   covariances:
-    path: ./analyses/covariances
+    path: analyses/covariances
 
   catalog_processing:
-    path: ./analyses/catalog_processing
+    path: analyses/catalog_processing
 
   mocks:
-    path: ./analyses/mocks
+    path: analyses/mocks
+
+universes:
+  baseline:
+    description: |
+      The accepted paper's selection on mocks matched to the data: the
+      data-matched GLASS suite, sampled on the fiducial catalog's footprint at
+      its weight-effective count and shape dispersion, with the mock scatter
+      held against the data's own covariances. It differs from `published` in
+      the mock suite and the reference covariance alone.
+    decisions:
+      fiducial_catalog: size_cut
+      fiducial_blind: blind_a
+      integration_grid: bins_1000
+      pure_eb_integration_method: fixed_operator
+      pure_eb_rebinning_weights: npairs
+      pure_eb_integration_limits: fine_grid_extent
+      harmonic_validation_binning: bins_96
+      pte_definition: chi2_tail
+      leakage_correction: applied
+      bandpower_binning: bandpowers_32_powspace
+      noise_bias_correction: analytic_shot_noise
+      reporting_binning: bins_20
+      decomposition_method: schneider22_integral_transform
+      mode_count: n_max_20
+      reference_covariance: data_covariance
+      mock_suite: data_matched
+      significance.fiducial_scale_cuts: adopted
+      significance.pte_threshold: calibrated_0p01
+      significance.scale_cut_pair_grid: production_grid
+      significance.mode_subsets: n_le_6_and_n_le_20
+      covariances.fiducial_cosmology: planck18
+      covariances.pure_eb_covariance_method: exact_linear
+      covariances.covariance_engine: cosmocov
+      covariances.covariance_class: gaussian_only
+      catalog_processing.patch_count: npatch_1
+      catalog_processing.estimator_choice: wolz25_catalog_based
+
+  preprint_v2:
+    description: |
+      The selection of the paper before the referee report, arXiv
+      2604.03227v2: adaptive-quadrature pointwise pure
+      E/B modes with a Monte Carlo covariance and the nominal 0.05 PTE
+      threshold. The accepted paper is `published`. Both universes validate
+      on the published v1.4.6.3_v2 GLASS suite against covariances rebuilt
+      at its noise, so the mock-based outputs here are the submitted choices
+      on that suite rather than the submitted paper's v1.4.6 mocks.
+
+      Its pure-mode fiducial window is the declared 12'–83' (seven reporting
+      bins). The submitted paper's printed fiducial pure-mode PTEs read an
+      eighth bin, 9.1'–83' (ξ_tot^B 0.18 there, 0.16 here); its full-range
+      PTEs are the same.
+    derived_from: baseline
+    decisions:
+      pure_eb_integration_method: adaptive_dqags
+      pure_eb_rebinning_weights: none
+      pure_eb_integration_limits: reporting_extent
+      reference_covariance: mockmatched
+      mock_suite: v1_4_6_3_v2
+      significance.pte_threshold: nominal_0p05
+      covariances.pure_eb_covariance_method: monte_carlo
+
+  published:
+    description: |
+      The selection the accepted paper (A&A, 2026) was computed with:
+      the exactly linear fixed-quadrature Schneider-2022 operator in the
+      single-grid transform-averaged geometry (fine-grid evaluation,
+      `[θ_min, θ_max]` at the fine-grid extent), with the
+      pair-count-weighted mean from the 1000 fine nodes into the 20
+      reporting bins, the exact linear covariance, and the mock-calibrated
+      threshold on the minimum PTE. Its mock validation runs on the published
+      v1.4.6.3_v2 GLASS suite, 17% denser than the data, against covariances
+      rebuilt at that suite's noise. The selection it revises is the
+      `preprint_v2` universe, which differs in quadrature, geometry,
+      covariance and threshold together.
+    derived_from: baseline
+    decisions:
+      reference_covariance: mockmatched
+      mock_suite: v1_4_6_3_v2

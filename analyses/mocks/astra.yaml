@@ -1,5 +1,5 @@
-version: "0.0.14"
-name: "GLASS mocks"
+spec_version: "0.1.0"
+label: "GLASS mocks"
 description: |
   The suite of 350 systematics-free GLASS lognormal realizations on
   which the covariances and null tests are validated, made here from the
@@ -17,21 +17,8 @@ description: |
   from the [catalog summary](#inputs.catalog_summary); no recipe here reads a
   data catalog.
 
-inputs:
-  - id: catalog_summary
-    from: ../catalog_processing.catalog_summary
-
-  - id: redshift_distributions
-    from: ../redshift_distributions
-
 outputs:
-  - {id: glass_mock_sampling, from: generation.glass_mock_sampling}
-  - {id: glass_mock_realization_00001, from: generation.glass_mock_realization_00001}
-
-  - id: glass_mock_suite
-    from: glass_suite.glass_suite_bundle
-
-  - id: glass_mock_xi_fine
+  glass_mock_xi_fine:
     type: data
     format: npz
     description: |
@@ -42,15 +29,15 @@ outputs:
       `weight` per realization, with the mock IDs). Both
       configuration-space transforms of the mocks integrate over this
       grid.
-    inputs: [glass_mock_suite]
-    decisions: [mock_suite, integration_grid]
+    inputs: [glass_suite.glass_suite_bundle]
+    decisions: [paper.mock_suite, paper.integration_grid]
     recipe:
       command: >
-        python src/workflow/scripts/glass_mock_suite.py --extract mock_xi_fine.npz
-        --suite {inputs.glass_mock_suite} --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+        python ../../src/workflow/scripts/glass_mock_suite.py --extract mock_xi_fine.npz
+        --suite {inputs.glass_suite.glass_suite_bundle} --out-file {output}
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: glass_mock_xi_reporting
+  glass_mock_xi_reporting:
     type: data
     format: npz
     description: |
@@ -58,15 +45,15 @@ outputs:
       layout of [glass_mock_xi_fine](#outputs.glass_mock_xi_fine). It
       defines the reporting bins of the pure-E/B transform, whose
       integrals run over the fine ξ_±.
-    inputs: [glass_mock_suite]
-    decisions: [mock_suite, reporting_binning]
+    inputs: [glass_suite.glass_suite_bundle]
+    decisions: [paper.mock_suite, paper.reporting_binning]
     recipe:
       command: >
-        python src/workflow/scripts/glass_mock_suite.py --extract mock_xi_reporting.npz
-        --suite {inputs.glass_mock_suite} --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+        python ../../src/workflow/scripts/glass_mock_suite.py --extract mock_xi_reporting.npz
+        --suite {inputs.glass_suite.glass_suite_bundle} --out-file {output}
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: glass_mock_cl
+  glass_mock_cl:
     type: data
     format: tar.gz
     description: |
@@ -76,27 +63,19 @@ outputs:
       BB). Their BB row is every mock Cℓ^BB result: the harmonic column of
       the per-realization campaign, the Cℓ panels of the mock-validation
       figure, and the measured mock-to-data BB variance ratio.
-    inputs: [glass_mock_suite]
-    decisions: [mock_suite]
+    inputs: [glass_suite.glass_suite_bundle]
+    decisions: [paper.mock_suite]
     recipe:
       command: >
-        python src/workflow/scripts/glass_mock_suite.py --extract cl
-        --suite {inputs.glass_mock_suite} --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
-
-decisions:
-  mock_suite:
-    from: ../mock_suite
-  fiducial_catalog:
-    from: ../fiducial_catalog
-  integration_grid:
-    from: ../integration_grid
-  reporting_binning:
-    from: ../reporting_binning
+        python ../../src/workflow/scripts/glass_mock_suite.py --extract cl
+        --suite {inputs.glass_suite.glass_suite_bundle} --out-file {output}
+      resources: {cpus: 1, memory: "4GB"}
 
 analyses:
   generation:
-    path: ./analyses/generation
+    path: analyses/generation
 
   glass_suite:
-    path: ./analyses/glass_suite
+    path: analyses/glass_suite
+  paper:
+    path: ../..

@@ -1,5 +1,5 @@
-version: "0.0.14"
-name: "GLASS generation inputs"
+spec_version: "0.1.0"
+label: "GLASS generation inputs"
 description: |
   What every GLASS realization is drawn from: the galaxy density and shape
   dispersion they are sampled with, and the matter shell spectra the
@@ -11,15 +11,8 @@ description: |
   published suite (2757.25 deg²), the fiducial catalog for the data-matched
   one.
 
-inputs:
-  - id: catalog_summary
-    from: ../catalog_summary
-
-  - id: redshift_distributions
-    from: ../redshift_distributions
-
 outputs:
-  - id: glass_mock_sampling
+  glass_mock_sampling:
     type: data
     format: json
     description: |
@@ -32,18 +25,18 @@ outputs:
       σ_e² = Σw²(e₁² + e₂²)/(2Σw²), the definition behind the data
       covariance's shape noise, so that mocks and data carry the same shape
       noise.
-    inputs: [catalog_summary, redshift_distributions]
-    decisions: [mock_suite, fiducial_catalog]
+    inputs: [catalog_processing.catalog_summary, paper.nz_blind_a, paper.nz_blind_b, paper.nz_blind_c]
+    decisions: [paper.mock_suite, paper.fiducial_catalog]
     recipe:
       command: >
-        python src/workflow/scripts/glass_mock_sampling.py
-        --suite {decisions.mock_suite} --fiducial-catalog {decisions.fiducial_catalog}
-        --summary {inputs.catalog_summary}
-        --nz "$(python src/workflow/scripts/decision_values.py nz_file blind_a)"
+        python ../../../../src/workflow/scripts/glass_mock_sampling.py
+        --suite {decisions.paper.mock_suite} --fiducial-catalog {decisions.paper.fiducial_catalog}
+        --summary {inputs.catalog_processing.catalog_summary}
+        --nz "$(python ../../../../src/workflow/scripts/decision_values.py nz_file blind_a)"
         --out-file {output}
-      resources: { cpus: 2, memory: "8GB" }
+      resources: {cpus: 2, memory: "8GB"}
 
-  - id: glass_mock_shell_cls
+  glass_mock_shell_cls:
     type: data
     format: npy
     description: |
@@ -51,13 +44,13 @@ outputs:
       pair of the 32 linear-window shells (every 200 Mpc in comoving
       distance to z = 3), in the suite's cosmology. Every realization
       draws its lognormal matter fields from them.
-    decisions: [mock_suite]
+    decisions: [paper.mock_suite]
     recipe:
       command: >
-        python src/workflow/scripts/glass_mock_shell_cls.py --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+        python ../../../../src/workflow/scripts/glass_mock_shell_cls.py --out-file {output}
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: glass_mock_realization_00001
+  glass_mock_realization_00001:
     type: data
     format: npz
     description: |
@@ -66,20 +59,20 @@ outputs:
       [catalog summary](#inputs.catalog_summary): the window and noise of the
       Cℓ [reference covariance](#../../decisions.reference_covariance) under
       `mockmatched`. The catalog itself is discarded.
-    inputs: [catalog_summary, glass_mock_shell_cls, glass_mock_sampling, redshift_distributions]
-    decisions: [mock_suite, fiducial_catalog]
+    inputs: [catalog_processing.catalog_summary, glass_mock_shell_cls, glass_mock_sampling, paper.nz_blind_a, paper.nz_blind_b, paper.nz_blind_c]
+    decisions: [paper.mock_suite, paper.fiducial_catalog]
     recipe:
       command: >
-        python src/workflow/scripts/glass_mock_summary.py --number 1 --key SP_v1.4.6.3_glass_mock_v2
-        --summary {inputs.catalog_summary}
-        --suite {decisions.mock_suite} --fiducial-catalog {decisions.fiducial_catalog}
+        python ../../../../src/workflow/scripts/glass_mock_summary.py --number 1 --key SP_v1.4.6.3_glass_mock_v2
+        --summary {inputs.catalog_processing.catalog_summary}
+        --suite {decisions.paper.mock_suite} --fiducial-catalog {decisions.paper.fiducial_catalog}
         --shell-cls {inputs.glass_mock_shell_cls} --sampling {inputs.glass_mock_sampling}
-        --nz "$(python src/workflow/scripts/decision_values.py nz_file blind_a)"
+        --nz "$(python ../../../../src/workflow/scripts/decision_values.py nz_file blind_a)"
         --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-decisions:
-  mock_suite:
-    from: ../mock_suite
-  fiducial_catalog:
-    from: ../fiducial_catalog
+analyses:
+  catalog_processing:
+    path: ../../../catalog_processing
+  paper:
+    path: ../../../..

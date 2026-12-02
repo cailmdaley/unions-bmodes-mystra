@@ -1,5 +1,5 @@
-version: "0.0.14"
-name: "Validation"
+spec_version: "0.1.0"
+label: "Validation"
 description: |
   The evidence that the null tests can be trusted. Checks that the results do
   not depend on how the adopted estimators are computed: the pure-mode and COSEBI
@@ -13,96 +13,8 @@ description: |
   [GLASS mocks](#outputs.mock_validation_figure) hold the estimators, covariances and PTE
   convention against 350 systematics-free simulations.
 
-inputs:
-  - id: xi_reporting
-    from: ../catalog_processing.xi_reporting
-
-  - id: xi_integration
-    from: ../catalog_processing.xi_integration
-
-  - id: xi_sweep
-    from: ../catalog_processing.xi_sweep
-
-  - id: pure_eb_data
-    from: ../catalog_processing.pure_eb_data
-
-  - id: pure_eb_covariance
-    from: ../covariances.pure_eb_covariance
-
-  - id: cosebis_covariance
-    from: ../covariances.cosebis_covariance
-
-  - id: cosebis_modes_data
-    from: ../catalog_processing.cosebis_modes_data
-
-  - id: cl_bandpowers_fine
-    from: ../catalog_processing.cl_bandpowers_fine
-
-  - id: cl_sweep
-    from: ../catalog_processing.cl_sweep
-
-  - id: cl_cov_sweep
-    from: ../covariances.cl_cov_sweep
-
-  - id: cosmology_snapshot
-    from: ../covariances.cosmology_snapshot
-
-  - id: cov_integration
-    from: ../covariances.cov_integration
-
-  - id: cov_sweep
-    from: ../covariances.cov_sweep
-
-  - id: cl_cov_reporting
-    from: ../covariances.cl_cov_reporting
-
-  - id: cl_cov_fine
-    from: ../covariances.cl_cov_fine
-
-  - id: redshift_distributions
-    from: ../redshift_distributions
-  - id: survey_areas
-    from: ../survey_areas
-
-  - id: blind_cov_sweep
-    from: ../covariances.blind_cov_sweep
-
-  - id: cl_bandpowers_reporting
-    from: ../catalog_processing.cl_bandpowers_reporting
-
-  - id: xi_10000_bins
-    from: ../catalog_processing.xi_10000_bins
-
-  - id: cov_integration_reference
-    from: ../covariances.cov_integration_reference
-
-  - id: cov_reporting_reference
-    from: ../covariances.cov_reporting_reference
-
-  - id: cl_cov_reference
-    from: ../covariances.cl_cov_reference
-
-  - id: pure_eb_covariance_reference
-    from: ../covariances.pure_eb_covariance_reference
-
-  - id: glass_mock_xi_fine
-    from: ../mocks.glass_mock_xi_fine
-
-  - id: glass_mock_xi_reporting
-    from: ../mocks.glass_mock_xi_reporting
-
-  - id: glass_mock_cl
-    from: ../mocks.glass_mock_cl
-
-  - id: glass_mock_sampling
-    from: ../mocks.glass_mock_sampling
-
-  - id: glass_mock_realization_00001
-    from: ../mocks.glass_mock_realization_00001
-
 outputs:
-  - id: integration_grid_convergence
-    when: [leakage_correction.applied]
+  integration_grid_convergence:
     type: data
     format: json
     description: |
@@ -133,26 +45,26 @@ outputs:
       10,000), and the effective COSEBI interval each grid's
       bin selection produces. The fiducial window is bins (9, 15)
       on both grids.
-    decisions: [fiducial_catalog, fiducial_blind, pure_eb_integration_method, pure_eb_rebinning_weights, pure_eb_integration_limits, mode_count, decomposition_method, pte_definition, leakage_correction, reporting_binning, integration_grid]
-    inputs: [xi_reporting, xi_integration, xi_10000_bins, pure_eb_data, pure_eb_covariance, cosebis_modes_data, cosebis_covariance]
+    decisions: [paper.fiducial_catalog, paper.fiducial_blind, paper.pure_eb_integration_method, paper.pure_eb_rebinning_weights, paper.pure_eb_integration_limits, paper.mode_count, paper.decomposition_method, paper.pte_definition, paper.leakage_correction, paper.reporting_binning, paper.integration_grid]
+    inputs: [catalog_processing.xi_reporting, catalog_processing.xi_integration, catalog_processing.xi_10000_bins, catalog_processing.pure_eb_data, covariances.pure_eb_covariance, catalog_processing.cosebis_modes_data, covariances.cosebis_covariance]
     recipe:
       command: >
-        python src/papers/bmodes/scripts/integration_grid_convergence.py
-        --fiducial-catalog {decisions.fiducial_catalog} --leakage-correction {decisions.leakage_correction} --reporting-binning {decisions.reporting_binning} --integration-grid {decisions.integration_grid} --mode-count {decisions.mode_count}
-        --xi-reporting {inputs.xi_reporting}
-        --xi-1k {inputs.xi_integration}
-        --xi-10k {inputs.xi_10000_bins}
-        --pure-eb-baseline {inputs.pure_eb_data}
-        --pure-eb-covariance {inputs.pure_eb_covariance}
-        --cosebis-baseline {inputs.cosebis_modes_data}
-        --cosebis-covariance {inputs.cosebis_covariance}
-        --integration-method {decisions.pure_eb_integration_method}
-        --rebinning-weights {decisions.pure_eb_rebinning_weights}
-        --integration-limits {decisions.pure_eb_integration_limits}
+        python ../../src/papers/bmodes/scripts/integration_grid_convergence.py
+        --fiducial-catalog {decisions.paper.fiducial_catalog} --leakage-correction {decisions.paper.leakage_correction} --reporting-binning {decisions.paper.reporting_binning} --integration-grid {decisions.paper.integration_grid} --mode-count {decisions.paper.mode_count}
+        --xi-reporting {inputs.catalog_processing.xi_reporting}
+        --xi-1k {inputs.catalog_processing.xi_integration}
+        --xi-10k {inputs.catalog_processing.xi_10000_bins}
+        --pure-eb-baseline {inputs.catalog_processing.pure_eb_data}
+        --pure-eb-covariance {inputs.covariances.pure_eb_covariance}
+        --cosebis-baseline {inputs.catalog_processing.cosebis_modes_data}
+        --cosebis-covariance {inputs.covariances.cosebis_covariance}
+        --integration-method {decisions.paper.pure_eb_integration_method}
+        --rebinning-weights {decisions.paper.pure_eb_rebinning_weights}
+        --integration-limits {decisions.paper.pure_eb_integration_limits}
         --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: cosebis_harmonic_modes
+  cosebis_harmonic_modes:
     type: data
     format: npz
     description: |
@@ -166,23 +78,23 @@ outputs:
       path of [cosebis_modes_data](#inputs.cosebis_modes_data). PTEs
       are in
       [cosebis_harmonic_metrics](#outputs.cosebis_harmonic_metrics).
-    decisions: [fiducial_catalog, fiducial_blind, harmonic_validation_binning, pte_definition, leakage_correction, reporting_binning, integration_grid, mode_count]
-    inputs: [cl_bandpowers_fine, cl_cov_fine, xi_integration, cov_integration]
+    decisions: [paper.fiducial_catalog, paper.fiducial_blind, paper.harmonic_validation_binning, paper.pte_definition, paper.leakage_correction, paper.reporting_binning, paper.integration_grid, paper.mode_count]
+    inputs: [catalog_processing.cl_bandpowers_fine, covariances.cl_cov_fine, catalog_processing.xi_integration, covariances.cov_integration]
     recipe:
       command: >
-        python src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
-        --fiducial-catalog {decisions.fiducial_catalog} --leakage-correction {decisions.leakage_correction} --reporting-binning {decisions.reporting_binning} --integration-grid {decisions.integration_grid} --mode-count {decisions.mode_count}
-        --angular-range fiducial --blind {decisions.fiducial_blind}
-        --harmonic-validation-binning {decisions.harmonic_validation_binning}
-        --fiducial-version "$(python src/papers/bmodes/scripts/catalog_versions.py {decisions.fiducial_catalog} {decisions.leakage_correction})"
-        --fiducial-cl-path {inputs.cl_bandpowers_fine}
-        --fiducial-cl-cov-path {inputs.cl_cov_fine}
-        --fiducial-xi-path {inputs.xi_integration}
-        --fiducial-cov-path {inputs.cov_integration}
+        python ../../src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
+        --fiducial-catalog {decisions.paper.fiducial_catalog} --leakage-correction {decisions.paper.leakage_correction} --reporting-binning {decisions.paper.reporting_binning} --integration-grid {decisions.paper.integration_grid} --mode-count {decisions.paper.mode_count}
+        --angular-range fiducial --blind {decisions.paper.fiducial_blind}
+        --harmonic-validation-binning {decisions.paper.harmonic_validation_binning}
+        --fiducial-version "$(python ../../src/papers/bmodes/scripts/catalog_versions.py {decisions.paper.fiducial_catalog} {decisions.paper.leakage_correction})"
+        --fiducial-cl-path {inputs.catalog_processing.cl_bandpowers_fine}
+        --fiducial-cl-cov-path {inputs.covariances.cl_cov_fine}
+        --fiducial-xi-path {inputs.catalog_processing.xi_integration}
+        --fiducial-cov-path {inputs.covariances.cov_integration}
         --out-file {output}
-      resources: { cpus: 4, memory: "8GB" }
+      resources: {cpus: 4, memory: "8GB"}
 
-  - id: cosebis_harmonic_metrics
+  cosebis_harmonic_metrics:
     type: data
     format: json
     description: |
@@ -192,17 +104,17 @@ outputs:
       [cosebis_harmonic_modes](#outputs.cosebis_harmonic_modes),
       quoted in the
       [harmonic/configuration COSEBI table](#../outputs.cosebis_harmonic_config).
-    decisions: [fiducial_catalog, fiducial_blind, harmonic_validation_binning]
+    decisions: [paper.fiducial_catalog, paper.fiducial_blind, paper.harmonic_validation_binning]
     inputs: [cosebis_harmonic_modes]
     recipe:
       command: >
-        python src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
+        python ../../src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
         --angular-range fiducial
         --metrics-from-modes {inputs.cosebis_harmonic_modes}
         --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: cosebis_harmonic_metrics_full
+  cosebis_harmonic_metrics_full:
     type: data
     format: json
     description: |
@@ -210,22 +122,17 @@ outputs:
       over the full angular range: the n ≤ 6 failure of both paths
       behind the
       [filter-function finding](#../findings.filter_functions_set_sensitivity).
-    decisions: [fiducial_catalog, fiducial_blind, harmonic_validation_binning]
+    decisions: [paper.fiducial_catalog, paper.fiducial_blind, paper.harmonic_validation_binning]
     inputs: [cosebis_harmonic_modes]
     recipe:
       command: >
-        python src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
+        python ../../src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
         --angular-range full
         --metrics-from-modes {inputs.cosebis_harmonic_modes}
         --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: cosebis_harmonic_version_ptes
-    # Harmonic-path COSEBI B-mode PTEs of the non-fiducial catalog versions,
-    # for the `cosebis_harmonic_config` table.
-    from: cosebis_harmonic_scan.cosebis_harmonic_version_ptes
-
-  - id: cosebis_harmonic_figure
+  cosebis_harmonic_figure:
     type: figure
     format: png
     description: |
@@ -235,18 +142,18 @@ outputs:
       bandpowers (open squares). Modes n > 6 are shaded; for n ≤ 6,
       where the cosmological information is concentrated, we confirm
       consistency between the two paths on GLASS simulations.
-    decisions: [fiducial_catalog]
+    decisions: [paper.fiducial_catalog]
     inputs:
       - cosebis_harmonic_modes
     recipe:
       command: >
-        python src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
+        python ../../src/papers/bmodes/scripts/harmonic_config_cosebis_comparison.py
         --angular-range full
         --figure-from-modes {inputs.cosebis_harmonic_modes}
         --out-file {output}
-      resources: { cpus: 1, memory: "4GB" }
+      resources: {cpus: 1, memory: "4GB"}
 
-  - id: bb_covariance_blind_independence_evidence
+  bb_covariance_blind_independence_evidence:
     type: figure
     format: png
     description: |
@@ -263,52 +170,20 @@ outputs:
       [covariance method](#../analyses.covariances.decisions.pure_eb_covariance_method), the
       2000 draws size the ±√(2/N) reference band drawn on the ξ_±
       panels.
-    decisions: [fiducial_catalog, leakage_correction, reporting_binning, integration_grid, mode_count]
+    decisions: [paper.fiducial_catalog, paper.leakage_correction, paper.reporting_binning, paper.integration_grid, paper.mode_count]
     inputs:
-      - blind_cov_sweep
-      - xi_integration
-      - cl_bandpowers_reporting
+      - covariances.blind_cov_scan.blind_cov_sweep_bundle
+      - catalog_processing.xi_integration
+      - catalog_processing.cl_bandpowers_reporting
     recipe:
       command: >
-        d=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.blind_cov_sweep} -C $d &&
-        python src/papers/bmodes/scripts/bb_covariance_blind_independence.py
-        --reporting-binning {decisions.reporting_binning} --integration-grid {decisions.integration_grid} --mode-count {decisions.mode_count}
+        d=$(mktemp -d "$TMPDIR/lc.XXXXXX") && tar xzf {inputs.covariances.blind_cov_scan.blind_cov_sweep_bundle} -C $d &&
+        python ../../src/papers/bmodes/scripts/bb_covariance_blind_independence.py
+        --reporting-binning {decisions.paper.reporting_binning} --integration-grid {decisions.paper.integration_grid} --mode-count {decisions.paper.mode_count}
         --covariance-dir $d
-        --xi-integration {inputs.xi_integration}
-        --cl-bandpowers {inputs.cl_bandpowers_reporting}
+        --xi-integration {inputs.catalog_processing.xi_integration}
+        --cl-bandpowers {inputs.catalog_processing.cl_bandpowers_reporting}
         --out-file {output}
-
-  - {id: mock_per_mock_statistics, from: glass_mocks.mock_per_mock_statistics}
-  - {id: mock_min_pte_scale_cut_scan, from: glass_mocks.mock_min_pte_scale_cut_scan}
-  - {id: mock_campaign_evidence, from: glass_mocks.mock_campaign_evidence}
-  - {id: mock_validation_figure, from: glass_mocks.mock_validation_figure}
-  - {id: mock_mean_vector_stats, from: glass_mocks.mock_mean_vector_stats}
-
-decisions:
-  pte_definition:
-    from: ../pte_definition
-  decomposition_method:
-    from: ../decomposition_method
-  leakage_correction:
-    from: ../leakage_correction
-  fiducial_catalog:
-    from: ../fiducial_catalog
-  fiducial_blind:
-    from: ../fiducial_blind
-  pure_eb_integration_method:
-    from: ../pure_eb_integration_method
-  pure_eb_rebinning_weights:
-    from: ../pure_eb_rebinning_weights
-  pure_eb_integration_limits:
-    from: ../pure_eb_integration_limits
-  mode_count:
-    from: ../mode_count
-  integration_grid:
-    from: ../integration_grid
-  reporting_binning:
-    from: ../reporting_binning
-  harmonic_validation_binning:
-    from: ../harmonic_validation_binning
 
 findings:
 
@@ -320,19 +195,18 @@ findings:
       fiducial-window PTEs essentially unchanged, and the coherent
       positive ξ_-^B offset that drives the window's ξ_-^B PTE is not
       a grid artifact.
-    notes: |
+    evidence:
+      - artifact: integration_grid_convergence
+        quote:
+          exact: '"pte": 0.837078570047477'
+
+    description: |
       Refining to 10,000 bins moves ξ_±^B by at most 0.13 σ in any of
       the seven fiducial-window bins (0.35 σ over all 20 bins, in the
       168' bin near the operator's upper edge) and the ambiguous modes
       by at most 0.054 σ anywhere. PTEs: ξ_+^B 0.823 → 0.837, ξ_-^B
       0.0193 → 0.0216, joint 0.0387 → 0.0430. The residual per-bin
       motion is sign-alternating, not coherent.
-    created_at: "2026-09-13T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: integration_grid_convergence
-        quote:
-          exact: '"pte": 0.837078570047477'
 
   cosebis_verdicts_stable_at_1000_bins:
     label: "COSEBI B_n and their significance stable on a 10,000-bin grid"
@@ -342,7 +216,12 @@ findings:
       to be stable: with each grid on its own bin selection, the n ≤ 6
       modes move by at most 0.76 σ and no PTE verdict changes, while
       individual higher modes (n ≥ 10) shift by up to 1.41 σ.
-    notes: |
+    evidence:
+      - artifact: integration_grid_convergence
+        quote:
+          exact: '"pte": 0.7593239449047392'
+
+    description: |
       n ≤ 6 shifts are at most 0.56 σ at the fiducial cuts and
       0.76 σ over the full range. PTEs: fiducial n ≤ 6 0.777 → 0.759,
       n ≤ 20 0.943 → 0.789; full range n ≤ 6 1.37×10⁻⁵ → 1.07×10⁻⁵,
@@ -361,17 +240,17 @@ findings:
       the 0.01 threshold, though n ≤ 6 still fails). Shifts are in
       units of the 1,000-bin σ (the only mode covariance), not a
       significance of the difference.
-    created_at: "2026-09-13T00:00:00Z"
-    evidence:
-      - id: ev1
-        artifact: integration_grid_convergence
-        quote:
-          exact: '"pte": 0.7593239449047392'
 
 analyses:
 
   cosebis_harmonic_scan:
-    path: ./analyses/cosebis_harmonic_scan
+    path: analyses/cosebis_harmonic_scan
 
   glass_mocks:
-    path: ./analyses/glass_mocks
+    path: analyses/glass_mocks
+  catalog_processing:
+    path: ../catalog_processing
+  covariances:
+    path: ../covariances
+  paper:
+    path: ../..
